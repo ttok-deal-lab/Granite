@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import okhttp3.Dispatcher
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -32,6 +33,20 @@ annotation class WithAccessToken
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class WithOutAccessToken
+
+/**
+ * 토큰을 붙이되 403을 세션 만료로 보지 않는 클라이언트. 임장크루 API는 403을 "권한 없음"(남의 작성 중 크루,
+ * 참가자 전용 보고서 등) 업무 오류로 쓴다 — 기본 클라이언트처럼 403에 로그아웃하면 권한 없는 화면 하나로 세션이 끝난다.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class WithAccessTokenForbiddenAsError
+
+/**
+ * 요청 태그. 붙이면 디버그 로그에 본문 대신 머리만 남긴다 — 내려받는 파일을 로그 때문에 통째로 메모리에 올리지 않게.
+ * Retrofit에서는 `@Tag` 인자로 넘긴다.
+ */
+object SkipBodyLogging
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -58,6 +73,35 @@ internal object RetrofitModule {
             .build()
     }
 
+    /**
+     * 기존 토큰 클라이언트에서 가지를 쳐 연결 풀을 같이 쓰고, 인터셉터만 바꿔 단다. 디스패처는 따로 둔다 —
+     * 크루 상세처럼 한 번에 여러 건을 보낼 때 앱의 다른 요청과 호스트당 동시 요청 수(5)를 나눠 쓰지 않게.
+     */
+    @Singleton
+    @Provides
+    @WithAccessTokenForbiddenAsError
+    fun provideOkHttpClientForbiddenAsError(
+        @WithAccessToken base: OkHttpClient,
+        localUserDataRepository: LocalUserDataRepository,
+        authEventBus: AuthEventBus,
+    ): OkHttpClient {
+        return base.newBuilder()
+            .dispatcher(Dispatcher())
+            .apply { interceptors().clear() }
+            .addInterceptor(interceptor = getLoggingInterceptorSkippingTaggedBodies())
+            .addInterceptor { chain ->
+                interceptorForTokenAndError(
+                    chain,
+                    localUserDataRepository::getUserSlugToken,
+                    localUserDataRepository::setUserAccessToken,
+                    authEventBus::notifySessionExpired,
+                    sessionExpiredCodes = UNAUTHORIZED_ONLY,
+                )
+            }
+            .retryOnConnectionFailure(false)
+            .build()
+    }
+
     @Singleton
     @Provides
     @WithOutAccessToken
@@ -72,13 +116,33 @@ internal object RetrofitModule {
         HttpLoggingInterceptor().apply {
             if (BuildConfig.DEBUG)
                 setLevel(HttpLoggingInterceptor.Level.BODY)
+            // 서버가 응답 머리로 새 토큰을 내려줄 때 로그에 남기지 않는다
+            redactHeader("Authorization")
         }
+
+    /** [SkipBodyLogging] 태그가 붙은 요청은 머리만, 나머지는 본문까지 남긴다 */
+    private fun getLoggingInterceptorSkippingTaggedBodies(): Interceptor {
+        val bodyLogger = getLoggingInterceptor()
+        val headerLogger = HttpLoggingInterceptor().apply {
+            if (BuildConfig.DEBUG)
+                setLevel(HttpLoggingInterceptor.Level.HEADERS)
+            redactHeader("Authorization")
+        }
+        return Interceptor { chain ->
+            if (chain.request().tag(SkipBodyLogging::class.java) != null) {
+                headerLogger.intercept(chain)
+            } else {
+                bodyLogger.intercept(chain)
+            }
+        }
+    }
 
     private fun interceptorForTokenAndError(
         chain: Interceptor.Chain,
         getToken: suspend () -> Result<SlugToken>,
         saveAccessToken: suspend (String) -> Result<Unit>,
         onSessionExpired: () -> Unit,
+        sessionExpiredCodes: Set<Int> = SESSION_EXPIRED_CODES,
     ): Response {
 //        chain.request().logByNetworkModel(networkConfigModel = networkConfigModel)
         val userToken = runBlocking { getToken().getOrNull() }//TODO 수정되어야함
@@ -143,8 +207,8 @@ internal object RetrofitModule {
 //            )
         }
 
-        // 인증 만료(401/403) — 세션 만료 이벤트 발행
-        if (currentResponse.isNeedToRefresh) {
+        // 인증 만료(기본 401/403, 임장크루는 401만) — 세션 만료 이벤트 발행
+        if (currentResponse.code in sessionExpiredCodes) {
             onSessionExpired()
         }
 
@@ -220,8 +284,8 @@ internal object RetrofitModule {
             .build()
     }
 
-    private val Response.isNeedToRefresh: Boolean
-        get() = code == 401 || code == 403
+    private val SESSION_EXPIRED_CODES = setOf(401, 403)
+    private val UNAUTHORIZED_ONLY = setOf(401)
 
     private val EMPTY_BODY = "EMPTY BODY".toByteArray()
     private val ERROR_UNKNOWN_NULL_BODY = "ERROR BUT UNKNOWN IS NULL".toByteArray()

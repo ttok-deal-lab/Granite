@@ -44,6 +44,22 @@ internal class SlugRetrofit {
             .build()
     }
 
+    /** 403을 업무 오류로 쓰는 API(임장크루)용 — [WithAccessTokenForbiddenAsError] */
+    @Singleton
+    @Provides
+    @WithAccessTokenForbiddenAsError
+    fun provideRetrofitForbiddenAsError(
+        @WithAccessTokenForbiddenAsError okHttpClient: OkHttpClient,
+        gsonConverterFactory: GsonConverterFactory,
+    ): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(ScalarsConverterFactory.create())
+            .addConverterFactory(gsonConverterFactory)
+            .client(okHttpClient)
+            .build()
+    }
+
     companion object{
         const val BASE_URL: String = BuildConfig.BASE_URL
         const val AUTH_CONTEXT: String = "api/sherbet-auth"
