@@ -17,17 +17,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.blockingClickable
 
+/**
+ * @param compact 작은 크기(패딩 12/8, 14/18 Medium) — 임장크루 만들기의 분석 항목 칩(시안 1626:20321).
+ * 기본값(패딩 14/10, 15/20)은 홈 필터 시트 그대로다
+ */
 @Composable
 fun FilterChip(
     chipText: String,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val borderColor = if (isSelected) Color.Transparent else SlugTheme.colors.outlineVariant
     val shape = RoundedCornerShape(100.dp)
@@ -41,16 +49,21 @@ fun FilterChip(
     )
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .blockingClickable(onClick = onClick)
+            // 색으로만 보이던 선택 상태를 화면 낭독기에도 알린다
+            .semantics { selected = isSelected }
             .border(width = 1.dp, color = borderColor, shape = shape)
             .background(color = backgroundColor, shape = shape)
-            .padding(vertical = 10.dp, horizontal = 14.dp)
+            .padding(
+                vertical = if (compact) 8.dp else 10.dp,
+                horizontal = if (compact) 12.dp else 14.dp,
+            )
     ) {
         Text(
             text = chipText,
             color = textColor,
-            style = SlugTypographyStyle.BodySmallMedium
+            style = if (compact) SlugTypographyStyle.BodyMiniMedium else SlugTypographyStyle.BodySmallMedium
         )
     }
 }

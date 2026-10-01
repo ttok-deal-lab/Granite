@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
@@ -28,7 +30,9 @@ import com.estateslug.slug.util.blockingClickable
 @Composable
 fun ArrowTopBar(
     text: String = "",
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    /** 오른쪽 끝 동작(예: 임장보고서 상세의 [다운로드]). 없으면 비워 둔다 */
+    trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -37,7 +41,9 @@ fun ArrowTopBar(
             .background(SlugTheme.colors.neutralInverted)
     ) {
         Row(
-            Modifier.fillMaxHeight(),
+            Modifier
+                .fillMaxHeight()
+                .then(if (trailing != null) Modifier.weight(1f) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             val minSizeModifier = Modifier
@@ -56,11 +62,32 @@ fun ArrowTopBar(
                     contentDescription = "ArrowBack 뒤로가기"// TODO : i18n
                 )
             }
-            Text(text = text, style = SlugTypographyStyle.BodyLargeBold, color = SlugTheme.colors.neutral)
+            if (trailing != null) {
+                // 오른쪽 동작이 있으면 제목은 한 줄로 줄여 남은 폭만 쓴다 — 긴 제목(파일 이름)이 동작을 밀어내지 않게
+                Text(
+                    text = text,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = SlugTypographyStyle.BodyLargeBold,
+                    color = SlugTheme.colors.neutral,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Text(text = text, style = SlugTypographyStyle.BodyLargeBold, color = SlugTheme.colors.neutral)
+            }
             Spacer(Modifier.width(10.dp))
         }
-        Spacer(Modifier.weight(1f))
-
+        if (trailing == null) {
+            Spacer(Modifier.weight(1f))
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(end = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                content = trailing,
+            )
+        }
     }
 }
 

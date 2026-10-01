@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 공통 UI 부품(ui/component)의 문자열 -->
+<resources>
+    <string name="input_clear_description">입력한 내용 지우기</string>
+    <string name="calendar_month_format" translatable="false">%1$d.%2$02d</string>
+    <string name="calendar_previous_month">이전 달</string>
+    <string name="calendar_next_month">다음 달</string>
+    <!-- 날짜 칸을 화면 낭독기가 "10월 19일 월요일"로 읽게 한다(DateTimeFormatter 형식) -->
+    <string name="calendar_day_pattern" translatable="false">M월 d일 EEEE</string>
+    <string-array name="calendar_weekdays">
+        <item>일</item>
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+        <item>토</item>
+    </string-array>
+</resources>

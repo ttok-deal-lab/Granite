@@ -163,6 +163,39 @@ sealed class SlugLabelStyle {
         }
     }
 
+    /** 임장크루 상태 라벨(Figma 1626:22156·1687:14056). */
+    sealed class Crew : SlugLabelStyle() {
+        /** 모집중: 주요색 연한 배경 + 주요색 글자(BuildingType과 같은 색). */
+        data object Recruiting : Crew() {
+            @Composable
+            override fun resolveBackground() = SlugLabelBackground.Solid(SlugTheme.colors.primaryLight)
+
+            @Composable
+            override fun resolveTextColor() = SlugTheme.colors.primary
+        }
+
+        /** 모집예정·모집완료·모집취소·종료: 약한 중립 배경 + 본문 글자. State 라벨보다 글자가 진하다(시안 값). */
+        data object Neutral : Crew() {
+            @Composable
+            override fun resolveBackground() = SlugLabelBackground.Solid(SlugTheme.colors.neutralWeak)
+
+            @Composable
+            override fun resolveTextColor() = SlugTheme.colors.neutral
+        }
+
+        /**
+         * 성사 확정(정원의 50% 이상 모임): 주요색 채움 + [onPrimary] 글자. 시안에 라벨이 없어 새로 정했다.
+         * 이 앱의 `positive`는 파랑이라 모집중(연한 주요색)과 구분되지 않아(다크에서는 같은 색), 같은 계열의 진한 채움으로 구분한다.
+         */
+        data object Success : Crew() {
+            @Composable
+            override fun resolveBackground() = SlugLabelBackground.Solid(SlugTheme.colors.primary)
+
+            @Composable
+            override fun resolveTextColor() = SlugTheme.colors.onPrimary
+        }
+    }
+
     /** 호출부가 색을 직접 정한다. 테마를 따르지 않으므로 테마 무관 색에만 쓴다. */
     data class Dynamic(
         val background: SlugLabelBackground,
