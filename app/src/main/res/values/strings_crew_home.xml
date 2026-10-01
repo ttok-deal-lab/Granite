@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 임장크루 탭 홈(시안 1624:16512·1626:20121·1626:20201·1626:22156·1687:13811·1822:6896) -->
+<resources>
+    <string name="crew_home_title">임장크루</string>
+    <string name="crew_home_banner_none_title">크루장 신청하실래요?</string>
+    <string name="crew_home_banner_none_subtitle">지금 바로 모임을 만들어보세요.</string>
+    <string name="crew_home_banner_none_action">신청하기</string>
+    <string name="crew_home_banner_pending_title">크루장 승인을 대기중이에요.</string>
+    <string name="crew_home_banner_pending_subtitle">영업일 5일 이내 승인이 완료될 예정이에요</string>
+    <string name="crew_home_banner_pending_action">확인중</string>
+    <string name="crew_home_banner_pending_toast">심사가 끝나면 알림으로 알려드릴게요.</string>
+    <string name="crew_home_banner_approved_title">크루장이 되셨어요!</string>
+    <string name="crew_home_banner_approved_subtitle">지금 바로 모임을 만들어보세요.</string>
+    <string name="crew_home_create_action">크루 만들기</string>
+    <string name="crew_home_section_leading">내가 모집중인 크루</string>
+    <string name="crew_home_section_joined">내가 참가한 크루</string>
+    <string name="crew_home_section_ongoing">진행중인 크루</string>
+    <string name="crew_home_section_upcoming">예정인 크루</string>
+    <string name="crew_home_section_upcoming_caption">모집 시작 3일 전부터 보여요</string>
+    <string name="crew_home_tab_crew">크루</string>
+    <string name="crew_home_tab_report">임장보고서</string>
+    <string name="crew_home_report_empty">아직 받은 임장보고서가 없어요</string>
+    <string name="crew_home_report_kind_leader">크루장 임장보고서</string>
+    <string name="crew_home_report_kind_mine">내 임장보고서</string>
+    <string name="crew_home_report_download">다운받기</string>
+    <string name="crew_home_banner_rejected_title">크루장 신청이 반려됐어요.</string>
+    <string name="crew_home_banner_rejected_subtitle">자세한 사유는 알림을 확인해주세요</string>
+    <string name="crew_home_banner_suspended_title">크루장 활동이 정지됐어요.</string>
+    <string name="crew_home_banner_suspended_subtitle">지금은 새 크루를 만들 수 없어요</string>
+    <string name="crew_home_load_failed">크루 목록을 불러오지 못했어요</string>
+    <string name="crew_home_retry">다시 시도</string>
+</resources>

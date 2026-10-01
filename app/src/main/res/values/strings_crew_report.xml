@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 임장보고서 상세·후기 쓰기(와이어프레임 1820:2848·1623:13505를 기존 부품으로 디자인) -->
+<resources>
+    <string name="crew_report_detail_download">다운로드</string>
+    <string name="crew_report_detail_owner">%1$s ㅣ %2$s</string>
+    <string name="crew_report_detail_viewer_placeholder">[다운로드]를 누르면 기기에 저장하고 열어요.</string>
+    <string name="crew_report_detail_preview_notice">구매하면 전체 보고서를 받을 수 있어요.</string>
+    <string name="crew_report_detail_preview_title">미리보기</string>
+    <string name="crew_download_done">다운로드 폴더에 저장했어요: %1$s</string>
+    <string name="crew_report_detail_purchase">%1$s에 구매하기</string>
+    <string name="crew_report_detail_copyright">보고서를 캡처하거나 무단으로 배포하면 법적 책임을 질 수 있어요.</string>
+    <string name="crew_report_capture_title">캡처가 감지됐어요</string>
+    <string name="crew_report_capture_description">임장보고서를 무단으로 배포하면 법적 책임을 질 수 있어요.</string>
+    <string name="crew_report_not_found">보고서를 찾을 수 없어요.</string>
+
+    <string name="crew_review_title">후기 쓰기</string>
+    <string name="crew_review_heading">임장은 어떠셨나요?</string>
+    <string name="crew_review_satisfaction">만족도</string>
+    <string name="crew_review_content">후기</string>
+    <string name="crew_review_content_helper">다른 크루원에게 도움이 되도록 솔직하게 남겨주세요.</string>
+    <string name="crew_review_content_placeholder">예) 코스와 설명이 알찼어요.</string>
+    <string name="crew_review_done">후기를 남겼어요.</string>
+</resources>

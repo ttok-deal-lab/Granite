@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 결제(1687:12727·1687:12788)·카드사(1687:12909)·진행 중(1687:12963)·알림창(1687:12725·12726)·완료(1687:12940) -->
+<resources>
+    <string name="crew_payment_title">%1$s을 결제할게요</string>
+    <string name="crew_payment_meeting_date">임장날짜 : %1$s</string>
+    <string name="crew_payment_report_item">크루원가로 사는 크루장 임장보고서</string>
+    <string name="crew_payment_method_title">결제수단</string>
+    <string name="crew_payment_method_card">신용/체크카드</string>
+    <string name="crew_payment_method_unknown">알 수 없음</string>
+    <string name="crew_payment_method_kakao">카카오페이</string>
+    <string name="crew_payment_method_naver">네이버페이</string>
+    <string name="crew_payment_card_placeholder">카드사 선택</string>
+    <string name="crew_payment_installment_full">일시불</string>
+    <string name="crew_payment_installment_months">%1$d개월</string>
+    <string name="crew_payment_installment_note">5만 원 이상 결제부터 할부할 수 있어요.</string>
+    <string name="crew_payment_card_sheet_title">카드사 선택</string>
+    <string name="crew_payment_installment_sheet_title">할부 선택</string>
+    <string name="crew_payment_agree_all">아래 내용에 전체 동의해요.</string>
+    <string name="crew_payment_required">[필수]</string>
+    <string name="crew_payment_terms_open_description">%1$s 자세히 보기</string>
+    <string name="crew_payment_pay">결제하기</string>
+
+    <string name="crew_terms_service">서비스 이용약관 동의</string>
+    <string name="crew_terms_privacy_collect">개인정보 수집 이용 동의</string>
+    <string name="crew_terms_privacy_third_party">개인정보 제 3자 제공 동의</string>
+    <string name="crew_terms_body_placeholder">약관 전문은 서비스 확정 후 이곳에 실립니다.</string>
+
+    <string name="crew_card_kb">국민은행</string>
+    <string name="crew_card_hyundai">현대카드</string>
+    <string name="crew_card_shinhan">신한카드</string>
+    <string name="crew_card_samsung">삼성카드</string>
+    <string name="crew_card_bc">BC카드</string>
+    <string name="crew_card_lotte">롯데카드</string>
+    <string name="crew_card_hana">하나카드</string>
+    <string name="crew_card_nh">NH카드</string>
+    <string name="crew_card_woori">우리카드</string>
+    <string name="crew_card_citi">씨티카드</string>
+
+    <string name="crew_payment_processing_title">결제 진행 중</string>
+    <string name="crew_payment_processing_description">잠시만 기다려 주세요.</string>
+
+    <string name="crew_payment_close_title">정말로 결제를 취소할까요?</string>
+    <string name="crew_payment_close_description">결제 정보를 처음부터 다시 입력해야 할 수 있어요.</string>
+    <string name="crew_payment_close_confirm">취소하기</string>
+    <string name="crew_payment_fail_title">결제를 실패했어요.</string>
+    <string name="crew_payment_fail_description">다시 결제해주세요.</string>
+
+    <string name="crew_payment_done_title">결제가 완료되었어요!</string>
+    <string name="crew_payment_done_description">자세한 정보는 결제 상세 내역을 통해\n확인해주세요.</string>
+    <string name="crew_payment_done_detail">상세 내역 보기</string>
+    <string name="crew_payment_row_method">결제 수단</string>
+    <string name="crew_payment_row_amount">결제 금액</string>
+    <string name="crew_payment_row_paid_at">결제 일시</string>
+    <string name="crew_payment_row_item">결제 상품</string>
+    <string name="crew_payment_row_installment">할부</string>
+    <string name="crew_payment_row_number">결제 번호</string>
+
+    <string name="crew_payment_detail_title">결제 상세 내역</string>
+    <string name="crew_payment_detail_refund_title">환불 안내</string>
+    <string name="crew_payment_detail_refund_join" formatted="false">임장 3일 전까지 참가를 취소하면 결제한 수단으로 모두 돌려드려요. 정원의 50%가 모이지 않아 모임이 취소돼도 모두 돌려드려요.</string>
+    <string name="crew_payment_detail_refund_report">임장보고서는 내려받은 뒤에는 환불할 수 없어요.</string>
+</resources>

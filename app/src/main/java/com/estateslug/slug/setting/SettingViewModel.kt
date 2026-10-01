@@ -3,6 +3,7 @@ package com.estateslug.slug.setting
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.estateslug.slug.data.crew.CrewRepository
 import com.estateslug.slug.BuildConfig
 import com.estateslug.slug.data.favorite.FavoriteStateStore
 import com.estateslug.slug.data.local.device.LocalDeviceSettingDataRepository
@@ -34,6 +35,7 @@ class SettingViewModel @Inject constructor(
     private val remoteUserDataRepository: RemoteUserDataRepository,
     private val unregisterFcmTokenUseCase: UnregisterFcmTokenUseCase,
     private val favoriteStateStore: FavoriteStateStore,
+    private val crewRepository: dagger.Lazy<CrewRepository>,
     private val themeModeManager: ThemeModeManager,
 ) : ViewModel() {
     private val _isNeedToShowLogOutDialog: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -75,6 +77,7 @@ class SettingViewModel @Inject constructor(
             }
             localUserDataRepository.setUserAccessToken("") // 유저 토큰을 없애버림.
             favoriteStateStore.clear() // 다음 세션(다른 계정) 관심 오버레이 오염 방지
+            crewRepository.get().clear() // 다음 계정에 앞 계정의 크루가 보이지 않게
             // 알림 권한 인트로 1회 노출 플래그 리셋 — 재로그인 진입 시(권한 미보유면) 다시 안내
             localDeviceSettingDataRepository.resetNotificationPermissionIntroShown()
             _isNeedToShowProgress.update { false }
@@ -97,6 +100,7 @@ class SettingViewModel @Inject constructor(
             }
             localUserDataRepository.removeAllData()
             favoriteStateStore.clear() // 다음 세션(다른 계정) 관심 오버레이 오염 방지
+            crewRepository.get().clear() // 다음 계정에 앞 계정의 크루가 보이지 않게
             // 알림 권한 인트로 1회 노출 플래그 리셋 (로그아웃과 동일 — 재로그인 시 다시 안내)
             localDeviceSettingDataRepository.resetNotificationPermissionIntroShown()
             _isNeedToShowProgress.update { false }

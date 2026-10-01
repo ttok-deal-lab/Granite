@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 크루장 안내(1625:19934 + 와이어프레임)·신청서(1624:16728)·신청 완료(1624:19766) -->
+<resources>
+    <string name="crew_leader_intro_title">크루장이 되면 임장크루를\n모집할 수 있어요</string>
+    <string name="crew_leader_intro_subtitle">믿을 수 있는 공인중개사와 함께하는, 진짜 투자자들의 발품 네트워크</string>
+    <string name="crew_leader_intro_role_title">크루장은 이런 일을 해요</string>
+    <string name="crew_leader_intro_role_1">관심 지역에서 임장 모임을 열고 크루원을 모집해요</string>
+    <string name="crew_leader_intro_role_2">크루원과 함께 현장을 걸으며 분석할 내용을 안내해요</string>
+    <string name="crew_leader_intro_role_3">임장보고서를 써서 크루원과 나누거나 판매해요</string>
+    <string name="crew_leader_intro_who_title">이런 분이 신청할 수 있어요</string>
+    <string name="crew_leader_intro_who_1">개인 투자자</string>
+    <string name="crew_leader_intro_who_2">공인중개사 개인 사업자</string>
+    <string name="crew_leader_intro_who_3">공인중개사 법인 사업자</string>
+    <string name="crew_leader_intro_need_title">심사에 필요한 것</string>
+    <string name="crew_leader_intro_need_1">직접 작성한 임장보고서</string>
+    <string name="crew_leader_intro_need_2">활동 중인 부동산 SNS 링크</string>
+    <string name="crew_leader_intro_need_3">연락처·활동 지역·투자 경력(경력·자격증은 선택)</string>
+    <string name="crew_leader_intro_benefit_title">크루장이 되면 받는 것</string>
+    <string name="crew_leader_intro_benefit_1">수수료를 뺀 참가비</string>
+    <string name="crew_leader_intro_benefit_2">임장보고서 판매 금액</string>
+    <string name="crew_leader_intro_review_note">심사는 영업일 기준 5일 이내에 끝나고, 결과는 알림으로 알려드려요.</string>
+    <string name="crew_leader_intro_cta">크루장 신청하기</string>
+    <string name="crew_leader_intro_cta_pending">심사가 진행 중이에요</string>
+    <string name="crew_leader_intro_cta_approved">이미 크루장이에요</string>
+    <string name="crew_leader_intro_cta_rejected">신청이 반려됐어요</string>
+    <string name="crew_leader_intro_cta_suspended">크루장 활동이 정지됐어요</string>
+    <string name="crew_leader_intro_reason">사유: %1$s</string>
+
+    <string name="crew_leader_apply_title">크루장 프로필을 작성해주세요</string>
+    <string name="crew_leader_apply_profile_image">프로필 이미지</string>
+    <string name="crew_leader_apply_profile_image_description">프로필 이미지 고르기</string>
+    <string name="crew_leader_apply_report">임장보고서</string>
+    <string name="crew_leader_apply_report_helper">본인이 직접 작성한 임장보고서를 올려주세요</string>
+    <string name="crew_leader_apply_report_placeholder">파일을 선택해주세요</string>
+    <string name="crew_leader_apply_report_pick">파일선택</string>
+    <string name="crew_leader_apply_intro">크루장 소개</string>
+    <string name="crew_leader_apply_intro_placeholder">글을 작성해주세요</string>
+    <!-- 활동 지역·투자 연차·투자 자산은 시안에 없는 서버 필수 항목이다 -->
+    <string name="crew_leader_apply_region">활동 지역</string>
+    <string name="crew_leader_apply_region_helper">주로 임장을 여는 지역을 적어주세요</string>
+    <string name="crew_leader_apply_region_placeholder">예) 서울 관악구 / 부산 남구</string>
+    <string name="crew_leader_apply_years">투자 연차</string>
+    <string name="crew_leader_apply_years_placeholder">예) 5년</string>
+    <string name="crew_leader_apply_years_unit">년</string>
+    <string name="crew_leader_apply_assets">투자 자산</string>
+    <string name="crew_leader_apply_assets_helper">현재 운용 중인 부동산 자산을 만원 단위로 적어주세요</string>
+    <string name="crew_leader_apply_assets_placeholder">예) 30,000만원</string>
+    <string name="crew_leader_apply_assets_unit">만원</string>
+    <string name="crew_leader_apply_link">링크</string>
+    <string name="crew_leader_apply_link_helper">부동산 관련 활동중인 SNS 링크를 추가해주세요</string>
+    <string name="crew_leader_apply_link_placeholder">https://</string>
+    <string name="crew_leader_apply_contact">연락처</string>
+    <string name="crew_leader_apply_contact_helper">심사 결과와 모임 운영 안내를 드릴 때만 연락드려요</string>
+    <string name="crew_leader_apply_contact_placeholder">010-0000-0000</string>
+    <string name="crew_leader_apply_career">경력·자격증</string>
+    <string name="crew_leader_apply_career_helper">공인중개사 자격증이나 소개할 만한 경력을 추가해주세요</string>
+    <string name="crew_leader_apply_career_placeholder">예) 공인중개사 10년 차</string>
+    <string name="crew_leader_apply_add">추가하기</string>
+    <string name="crew_leader_apply_remove_description">%1$s 삭제</string>
+    <string name="crew_leader_apply_submit">제출</string>
+
+    <string name="crew_leader_done_title">크루장 신청완료</string>
+    <string name="crew_leader_done_description">민달팽이팀이 확인 후\n영업일 기준 5일 이내 승인 완료될 예정입니다.</string>
+    <string name="crew_confirm">확인</string>
+</resources>

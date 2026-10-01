@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.estateslug.slug.crew.navigation.crewHomeNavGraph
 import com.estateslug.slug.detail.navigation.ProductListDetailPaneScaffold
 import com.estateslug.slug.detail.navigation.detailNavGraph
 import com.estateslug.slug.favorite.favoriteNavGraph
@@ -213,6 +214,8 @@ fun MainNavHost(
             homeNavGraph(padding = padding, onProductClick = onProductClick)
 
             favoriteNavGraph(padding = padding, onProductClick = onProductClick)
+
+            crewHomeNavGraph(padding = padding)
 
             myPageNavGraph(padding = padding)
 

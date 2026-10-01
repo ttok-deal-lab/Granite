@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 임장보고서 상세의 캡처 감지 경고(Android 14+, 일반 권한 — 사용자 동의 창 없음) -->
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 
     <!--  kakao talk share  -->
     <queries>
@@ -75,6 +77,11 @@
             android:name=".mypage.recent.RecentItemsActivity"
             android:exported="false"
             android:label="@string/title_activity_recent_items"
+            android:theme="@style/Theme.Slug" />
+        <activity
+            android:name=".crew.CrewActivity"
+            android:exported="false"
+            android:label="@string/title_activity_crew"
             android:theme="@style/Theme.Slug" />
         <activity
             android:name=".setting.SettingActivity"

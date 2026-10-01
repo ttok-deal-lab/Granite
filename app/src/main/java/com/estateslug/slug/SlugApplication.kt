@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.Toast
 import com.kakao.sdk.common.KakaoSdk
 import com.kakao.vectormap.KakaoMapSdk
+import com.estateslug.slug.data.crew.CrewRepository
 import com.estateslug.slug.data.favorite.FavoriteStateStore
 import com.estateslug.slug.data.local.user.LocalUserDataRepository
 import com.estateslug.slug.data.network.AuthEventBus
@@ -34,6 +35,10 @@ class SlugApplication : Application() {
 
     @Inject
     lateinit var favoriteStateStore: FavoriteStateStore
+
+    /** 세션 만료 때만 쓴다 — 앱 시작 때 크루 저장소·네트워크를 미리 만들지 않게 늦게 받는다 */
+    @Inject
+    lateinit var crewRepository: dagger.Lazy<CrewRepository>
 
     @Inject
     lateinit var themeModeManager: ThemeModeManager
@@ -89,6 +94,7 @@ class SlugApplication : Application() {
             localUserDataRepository.removeAllData()
         }
         favoriteStateStore.clear() // 세션 경계 — 다음 계정 관심 오버레이 오염 방지
+        crewRepository.get().clear() // 세션 경계 — 다음 계정에 앞 계정의 크루가 보이지 않게
 
         val activity = currentActivityRef.get()
         Toast.makeText(

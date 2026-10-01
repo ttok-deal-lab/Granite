@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 임장크루 공통 문자열(상태·카드·표기 형식·오류) -->
+<resources>
+    <string name="title_activity_crew">임장크루</string>
+
+    <string name="crew_status_draft">모집전</string>
+    <string name="crew_status_upcoming">모집예정</string>
+    <string name="crew_status_recruiting">모집중</string>
+    <string name="crew_status_closed">모집완료</string>
+    <string name="crew_status_failed">모집실패</string>
+    <string name="crew_status_canceled">모집취소</string>
+    <string name="crew_status_finished">종료</string>
+    <string name="crew_label_success">성사</string>
+
+    <string name="crew_analysis_commercial">상권분석</string>
+    <string name="crew_analysis_infra">주변인프라</string>
+    <string name="crew_analysis_price">시세</string>
+    <string name="crew_analysis_school">학군</string>
+
+    <string name="crew_won">%1$s원</string>
+    <string name="crew_meta_separator" translatable="false">" · "</string>
+
+    <string name="crew_card_until_end">모집 마감까지 %1$d일</string>
+    <string name="crew_card_end_today">오늘 모집 마감</string>
+    <string name="crew_card_until_start">%1$d일 뒤 모집 시작</string>
+    <string name="crew_card_draft">모집을 시작하기 전이에요</string>
+    <string name="crew_card_closed">모집 마감</string>
+    <string name="crew_card_failed">인원이 모이지 않았어요</string>
+    <string name="crew_card_canceled">모집이 취소됐어요</string>
+    <string name="crew_card_finished">임장을 마쳤어요</string>
+    <string name="crew_card_participants">%1$d/%2$d명 참가</string>
+    <string name="crew_card_need_more">%1$d명 더 모이면 성사</string>
+    <string name="crew_card_success_reached">성사 확정</string>
+    <string name="crew_card_alarm_count">%1$d명 알림 신청</string>
+    <string name="crew_card_recruit_period">모집 %1$s - %2$s</string>
+    <!-- 켜짐·꺼짐은 스위치 상태로 읽힌다 -->
+    <string name="crew_alarm_description">모집 시작 알림</string>
+    <string name="crew_empty_section">아직 없어요</string>
+
+    <string name="crew_time_just_now">방금</string>
+    <string name="crew_time_minutes">%1$d분 전</string>
+    <string name="crew_time_hours">%1$d시간 전</string>
+    <string name="crew_time_days">%1$d일 전</string>
+
+    <string name="crew_pattern_meeting_short" translatable="false">M월 d일(E) HH:mm</string>
+    <string name="crew_pattern_meeting_full" translatable="false">yy.MM.dd HH:mm</string>
+    <string name="crew_pattern_date_full" translatable="false">yyyy.MM.dd</string>
+    <string name="crew_pattern_date_short" translatable="false">MM.dd</string>
+    <string name="crew_pattern_date_with_day" translatable="false">yy.MM.dd(E)</string>
+    <string name="crew_pattern_datetime" translatable="false">yyyy.MM.dd HH:mm</string>
+    <string name="crew_pattern_time" translatable="false">HH:mm</string>
+
+    <string name="crew_error_generic">잠시 후 다시 시도해주세요.</string>
+    <string name="crew_error_not_found">크루를 찾을 수 없어요.</string>
+    <string name="crew_error_not_recruiting">모집 중인 크루가 아니에요.</string>
+    <string name="crew_error_seat_taken">마지막 자리가 먼저 마감됐어요.</string>
+    <string name="crew_error_already_joined">이미 참가한 크루예요.</string>
+    <string name="crew_error_not_allowed">이 작업을 할 수 없어요.</string>
+    <string name="crew_error_edit_locked">모집 시작 3일 전부터는 수정할 수 없어요.</string>
+    <string name="crew_error_cancel_locked">참가 취소는 임장 3일 전까지만 할 수 있어요.</string>
+    <string name="crew_error_schedule_conflict">같은 시간에 이미 연 크루가 있어요.</string>
+    <string name="crew_error_publish_invalid">모집을 시작할 수 없어요. 모집 마감일과 대상 매물을 확인해주세요.</string>
+    <string name="crew_error_already_uploaded">이미 올린 보고서가 있어요.</string>
+    <string name="crew_error_already_written">이미 작성했어요.</string>
+    <string name="crew_error_file_too_large">파일이 너무 커요.</string>
+    <string name="crew_error_unsupported_file">올릴 수 없는 파일 형식이에요.</string>
+    <string name="crew_error_payment_failed">결제가 승인되지 않았어요.</string>
+    <string name="crew_error_not_purchased">구매한 뒤에 받을 수 있어요.</string>
+    <string name="crew_error_already_purchased">이미 구매한 보고서예요. 임장보고서 탭에서 받을 수 있어요.</string>
+    <string name="crew_error_template_not_ready">템플릿이 아직 준비되지 않았어요.</string>
+    <string name="crew_error_unsupported">지금은 쓸 수 없는 기능이에요.</string>
+    <string name="crew_author_leader_prefix">[크루장] %1$s</string>
+    <!-- 서버가 글쓴이 이름을 주지 않아 역할로 부른다 -->
+    <string name="crew_role_leader">크루장</string>
+    <string name="crew_role_member">크루원</string>
+    <string name="crew_role_guest">회원</string>
+    <string name="crew_role_me">나</string>
+    <string name="crew_leader_rating">★ %1$.1f · 후기 %2$d개</string>
+    <string name="crew_comment_deleted">삭제된 댓글이에요</string>
+    <string name="crew_comment_meta">%1$s ㅣ %2$s</string>
+    <string name="crew_comment_reply_action">답글 달기</string>
+    <string name="crew_submit">등록</string>
+    <string name="crew_required_mark" translatable="false">*</string>
+</resources>

@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
+import com.estateslug.slug.crew.navigation.RouteCrewHome
 import com.estateslug.slug.favorite.RouteFavorite
 import com.estateslug.slug.home.navigation.RouteHome
 import com.estateslug.slug.mypage.RouteMyPageHome
@@ -123,12 +124,13 @@ enum class BottomBarItemUiModel(
         route = RouteFavorite,
     ),
 
-    //    CREW(
-//        title = R.string.home_bottom_nav_crew_title,
-//        tintAbleResource = R.drawable.ic_note_crew_front,
-//        backgroundResource = R.drawable.ic_note_crew_background,
-//        iconDescription = R.string.home_bottom_nav_crew_description
-//    ),
+    CREW(
+        title = R.string.home_bottom_nav_crew_title,
+        tintAbleResource = R.drawable.ic_note_crew_front,
+        backgroundResource = R.drawable.ic_note_crew_background,
+        iconDescription = R.string.home_bottom_nav_crew_description,
+        route = RouteCrewHome,
+    ),
     MY_PAGE(
         title = R.string.home_bottom_nav_my_page_title,
         tintAbleResource = R.drawable.ic_person,
@@ -143,9 +145,10 @@ internal fun BottomIcon(size: Dp, color: Color, bottomBarItemUiModel: BottomBarI
     with(bottomBarItemUiModel) {
         Box(modifier = Modifier.size(size)) {
             if (backgroundResource != tintAbleResource)
+                // 두 겹 아이콘(임장크루)의 바탕 판 — 고정색(#F1F4F6)이면 다크에서 밝은 판으로 튀어서 토큰으로 칠한다
                 Icon(
                     painter = painterResource(backgroundResource),
-                    tint = Color.Unspecified,
+                    tint = SlugTheme.colors.neutralWeak,
                     contentDescription = null
                 )
             Icon(

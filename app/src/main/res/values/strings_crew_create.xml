@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 크루 만들기(1626:20321)·지역 시트(1630:5541)·대상 매물(시안 없음)·주소 검색(1631:14624)·지도(1631:14712)·날짜(1631:16476)·모집 마감일(1632:1559)·생성 완료(와이어프레임) -->
+<resources>
+    <string name="crew_create_edit_title">크루 수정</string>
+    <string name="crew_create_schedule_only_notice">모집을 시작한 뒤에는 일시·장소·운영 안내만 바꿀 수 있어요.</string>
+    <string name="crew_create_edit_unavailable">지금은 이 크루를 수정할 수 없어요.</string>
+    <string name="crew_create_title">제목</string>
+    <string name="crew_create_title_placeholder">제목을 작성해주세요</string>
+    <string name="crew_create_intro">임장크루 소개</string>
+    <string name="crew_create_intro_placeholder">글을 작성해주세요</string>
+    <string name="crew_create_region">지역</string>
+    <string name="crew_create_region_select">지역선택</string>
+    <string name="crew_create_region_change">지역변경</string>
+    <string name="crew_create_region_invalid">시·도를 골라주세요.</string>
+    <string name="crew_create_property">대상 매물</string>
+    <string name="crew_create_property_select">매물선택</string>
+    <string name="crew_create_property_change">매물변경</string>
+    <string name="crew_create_property_value_one">1곳 · %1$s</string>
+    <string name="crew_create_property_value_many">%1$d곳 · %2$s 외 %3$d곳</string>
+    <string name="crew_create_place">모임장소</string>
+    <string name="crew_create_place_select">장소선택</string>
+    <string name="crew_create_place_change">장소변경</string>
+    <string name="crew_create_place_detail_placeholder">세부 주소 입력</string>
+    <string name="crew_create_place_text_placeholder">예) 서울대입구역 3번 출구 앞</string>
+    <string name="crew_create_meeting">임장 일시</string>
+    <string name="crew_create_meeting_placeholder">날짜와 시간을 골라주세요</string>
+    <string name="crew_create_meeting_value">%1$s~%2$s</string>
+    <string name="crew_create_meeting_end_needed">끝나는 시간을 다시 골라주세요.</string>
+    <string name="crew_create_recruit_end">모집 마감일</string>
+    <string name="crew_create_recruit_end_placeholder">마감일을 골라주세요</string>
+    <string name="crew_create_recruit_end_invalid">모집 마감일을 다시 골라주세요.</string>
+    <string name="crew_create_capacity">모집인원</string>
+    <string name="crew_create_capacity_placeholder">최소 %1$d명 ~ 최대 %2$d명</string>
+    <string name="crew_create_capacity_unit">명</string>
+    <string name="crew_create_capacity_invalid">모집인원은 %1$d명에서 %2$d명 사이로 정해주세요.</string>
+    <string name="crew_create_fee">참가비</string>
+    <string name="crew_create_fee_placeholder">참가비를 입력해주세요</string>
+    <string name="crew_create_fee_unit">원</string>
+    <string name="crew_create_notice">운영 안내</string>
+    <string name="crew_create_notice_helper">참가가 확정된 크루원에게만 보여요</string>
+    <string name="crew_create_notice_placeholder">준비물, 모이는 방법 등을 알려주세요</string>
+    <string name="crew_create_analysis">분석할 내용 (중복선택 가능)</string>
+    <string name="crew_create_submit">방 만들기</string>
+    <string name="crew_create_submit_edit">수정 완료</string>
+
+    <string name="crew_property_picker_title">대상 매물</string>
+    <string name="crew_property_picker_helper">관심 매물 중에서 방문할 매물을 순서대로 골라주세요(최대 %1$d곳)</string>
+    <string name="crew_property_picker_missing_caption">관심 매물에서 빠졌지만 고른 매물이에요</string>
+    <!-- 고른 행은 "체크됨" 대신 이 문구로 읽힌다 -->
+    <string name="crew_property_picker_order_state">%1$d번째로 방문</string>
+    <string name="crew_property_picker_loading">관심 매물을 불러오고 있어요</string>
+    <string name="crew_property_picker_error">관심 매물을 불러오지 못했어요.</string>
+    <string name="crew_property_picker_empty_title">관심 매물이 없어요</string>
+    <string name="crew_property_picker_empty_description">매물 목록에서 하트를 눌러 관심 매물을 추가해 주세요</string>
+    <string name="crew_property_picker_confirm">선택 완료 (%1$d)</string>
+
+    <string name="crew_address_title">주소지 검색</string>
+    <string name="crew_address_placeholder">지번, 도로명, 건물명으로 검색</string>
+    <string name="crew_address_map">지도에서 위치 선택</string>
+    <string name="crew_address_tip_title">아래와 같은 조합으로 검색하면 더 정확한 결과가 나와요.</string>
+    <string name="crew_address_tip_road">도로명 + 건물번호</string>
+    <string name="crew_address_tip_road_example">예) 판교역로 235, 제주 첨단로 242</string>
+    <string name="crew_address_tip_jibun">지역명(동/리) + 번지</string>
+    <string name="crew_address_tip_jibun_example">예) 삼평동 681, 제주 영평동 2181</string>
+    <string name="crew_address_tip_building">지역명(동/리) + 건물명(아파트명)</string>
+    <string name="crew_address_tip_building_example">예) 분당 주공, 연수동 주공 3차</string>
+    <string name="crew_address_empty">검색 결과가 없어요. 주소를 다시 확인해주세요.</string>
+    <string name="crew_address_jibun_label">지번</string>
+    <string name="crew_address_mock_note">서버가 연결되기 전이라 예시 주소에서만 찾아요.</string>
+
+    <string name="crew_map_title">지도에서 위치 선택</string>
+    <string name="crew_map_hint">지도를 움직여 위치를 이동해요</string>
+    <string name="crew_map_loading">주소를 찾고 있어요</string>
+    <string name="crew_map_select">이 위치로 주소 선택</string>
+
+    <string name="crew_meeting_title">임장 일시</string>
+    <string name="crew_meeting_date_section">날짜 선택</string>
+    <string name="crew_meeting_first_day_hint">%1$s부터 고를 수 있어요. 임장은 모집이 끝난 다음 날부터 잡아요.</string>
+    <string name="crew_meeting_time_section">시간 선택</string>
+    <string name="crew_meeting_start_time">시작 시간</string>
+    <string name="crew_meeting_end_time">끝나는 시간</string>
+    <string name="crew_meeting_time_invalid">끝나는 시간은 시작 시간보다 늦어야 해요.</string>
+    <string name="crew_meeting_hour">시</string>
+    <string name="crew_meeting_minute">분</string>
+    <string name="crew_meeting_hour_value">%1$02d시</string>
+    <string name="crew_meeting_minute_value">%1$02d분</string>
+    <string name="crew_meeting_bar_label">임장 일시</string>
+    <string name="crew_meeting_bar_empty">날짜를 골라주세요</string>
+    <string name="crew_meeting_bar_need_time">%1$s 시간 선택</string>
+    <string name="crew_picker_select">선택하기</string>
+
+    <string name="crew_recruit_end_title">모집 마감일</string>
+    <string name="crew_recruit_end_bar_label">모집 마감일</string>
+    <string name="crew_recruit_end_bar_empty">마감일을 골라주세요</string>
+    <string name="crew_recruit_end_unavailable">임장 날짜가 가까워 마감일을 고를 수 없어요.\n임장 일시를 %1$s 이후로 바꿔주세요.</string>
+    <string name="crew_recruit_end_guide_title">모집 안내</string>
+    <string name="crew_recruit_end_guide_start">크루를 만들면 바로 모집을 시작해요.</string>
+    <string name="crew_recruit_end_guide_range">마감일은 %1$d일 뒤부터 %2$d일 뒤까지, 임장 전날까지 고를 수 있어요.</string>
+    <string name="crew_recruit_end_guide_time">마감일 밤 11시 59분에 모집이 끝나요.</string>
+    <string name="crew_recruit_end_guide_success">정원의 절반 이상이 모이면 모임이 성사돼요.</string>
+    <string name="crew_picker_confirm">선택</string>
+
+    <string name="crew_create_done_title">크루를 만들었어요</string>
+    <string name="crew_create_done_title_draft">크루를 저장했어요</string>
+    <string name="crew_create_done_title_edit">크루를 수정했어요</string>
+    <string name="crew_create_done_description">모집을 시작했어요.\n마감일까지 크루원이 참가할 수 있어요.</string>
+    <string name="crew_create_done_description_draft">크루는 저장했지만 모집을 시작하지 못했어요.\n크루 상세에서 [모집 시작]을 눌러주세요.</string>
+    <string name="crew_create_done_description_edit">바뀐 내용은 크루 상세에서 볼 수 있어요.</string>
+    <string name="crew_pattern_meeting_with_day" translatable="false">yy.MM.dd(E) HH:mm</string>
+    <string name="crew_create_analysis_example_commercial">예) 역 출구부터 대로변 1층 상가의 업종과 공실을 함께 세어 봅니다.</string>
+    <string name="crew_create_analysis_example_infra">예) 마트·병원·공원까지 걸어서 가는 시간을 재 봅니다.</string>
+    <string name="crew_create_analysis_example_price">예) 최근 실거래가와 호가 차이를 단지별로 비교합니다.</string>
+    <string name="crew_create_analysis_example_school">예) 배정 초등학교와 학원가 동선을 확인합니다.</string>
+</resources>
