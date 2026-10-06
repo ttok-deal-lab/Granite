@@ -12,16 +12,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
-import com.estateslug.slug.home.BuildingFilterType
-import com.estateslug.slug.home.AuctionStatusFilterType
 import com.estateslug.slug.home.FilterOption
 import com.estateslug.slug.home.HomeFilterBar
-import com.estateslug.slug.home.Price
 import com.estateslug.slug.home.ProductItemUiModel
 import com.estateslug.slug.home.ProductList
 import com.estateslug.slug.home.ProductListSkeleton
-import com.estateslug.slug.home.ToggleFilterType
 import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.search.SearchViewModel
 import com.estateslug.slug.search.bottomsheet.SearchBottomSheetType
 import com.estateslug.slug.ui.component.ProductListEmpty
@@ -51,14 +48,12 @@ fun SearchResultRoute(
         onLoadMore = { viewModel.loadMore() },
         onRetryInitialLoad = { viewModel.retryInitialLoad() },
         onFilterClick = { filterOption ->
-            when (filterOption) {
-                ToggleFilterType.VERIFIED -> viewModel.filter.changeVerifiedSelected()
-                is BuildingFilterType -> onShowBottomSheet(SearchBottomSheetType.BuildingType)
-                is AuctionStatusFilterType -> onShowBottomSheet(SearchBottomSheetType.AuctionState)
-                is Price -> onShowBottomSheet(SearchBottomSheetType.PriceRange)
-                ToggleFilterType.FINISHED_PRODUCT -> viewModel.filter.changeFinishedSelected()
-
-            }
+            viewModel.filter.onFilterOptionClick(
+                option = filterOption,
+                openBuildingTypeSheet = { onShowBottomSheet(SearchBottomSheetType.BuildingType) },
+                openAuctionStateSheet = { onShowBottomSheet(SearchBottomSheetType.AuctionState) },
+                openPriceRangeSheet = { onShowBottomSheet(SearchBottomSheetType.PriceRange) },
+            )
         },
         onSortingClick = { onShowBottomSheet(SearchBottomSheetType.ListSorting) }
     )

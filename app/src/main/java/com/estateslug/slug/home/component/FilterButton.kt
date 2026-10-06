@@ -141,7 +141,8 @@ fun FilterButton(
                 state = state
             )
 
-            else -> FilterButtonContent(
+            // 낙찰 칩은 시트를 열지 않는 토글이라 화살표 없이 그린다
+            ToggleFilterType.FINISHED_PRODUCT -> FilterButtonContent(
                 contentColor = contentColor,
                 state = state
             )

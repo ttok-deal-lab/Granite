@@ -10,7 +10,11 @@ import com.estateslug.slug.util.numberToCurrency
 import kotlin.collections.ifEmpty
 
 
-interface FilterOption {
+/**
+ * 칩·시트가 다루는 필터 선택지. 구현은 이 파일의 4종(ToggleFilterType·BuildingFilterType·AuctionStatusFilterType·Price)뿐이라
+ * sealed로 두어 칩 클릭 분기·칩 렌더링의 when이 망라 검사를 받게 한다.
+ */
+sealed interface FilterOption {
     @Composable
     fun getDisplayText(): String
 

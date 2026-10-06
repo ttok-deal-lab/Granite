@@ -9,18 +9,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.estateslug.slug.home.AuctionStatusFilterType
-import com.estateslug.slug.home.BuildingFilterType
 import com.estateslug.slug.home.FilterOption
 import com.estateslug.slug.home.HomeScreen
 import com.estateslug.slug.home.HomeViewModel
-import com.estateslug.slug.home.Price
 import com.estateslug.slug.home.ProductItemUiModel
-import com.estateslug.slug.home.ToggleFilterType
 import com.estateslug.slug.home.bottomsheet.location.Location
 import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.main.MainBottomSheetType.HomeBottomSheetType
 import com.estateslug.slug.main.MainViewModel
+import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.util.startSearchActivity
 
 
@@ -56,23 +53,13 @@ internal fun HomeRoute(
         onProductClick(model.id)
     }
 
-    //TODO : viewmodel에서 처리하게 하는건?
     val onFilterClick: (FilterOption) -> Unit = { option ->
-        when (option) {
-            ToggleFilterType.FINISHED_PRODUCT -> {
-                homeViewModel.filter.changeFinishedSelected()
-            }
-
-            ToggleFilterType.VERIFIED -> {
-                homeViewModel.filter.changeVerifiedSelected()
-            }
-
-            is BuildingFilterType -> mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.BuildingType)
-
-            is AuctionStatusFilterType -> mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.AuctionState)
-
-            is Price -> mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.PriceRange)
-        }
+        homeViewModel.filter.onFilterOptionClick(
+            option = option,
+            openBuildingTypeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.BuildingType) },
+            openAuctionStateSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.AuctionState) },
+            openPriceRangeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.PriceRange) },
+        )
     }
     val onSortingClick: () -> Unit =
         { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.ListSorting) }

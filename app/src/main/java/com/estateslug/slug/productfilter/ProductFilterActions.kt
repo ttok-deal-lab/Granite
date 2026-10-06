@@ -2,7 +2,9 @@ package com.estateslug.slug.productfilter
 
 import com.estateslug.slug.home.AuctionStatusFilterType
 import com.estateslug.slug.home.BuildingFilterType
+import com.estateslug.slug.home.FilterOption
 import com.estateslug.slug.home.Price
+import com.estateslug.slug.home.ToggleFilterType
 import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import kotlinx.coroutines.flow.StateFlow
 
@@ -31,4 +33,23 @@ interface ProductFilterActions {
 
     /** 시트를 열 때 확정 총계를 임시 개수로 복사한다 */
     fun fetchTempCountFromTotal()
+}
+
+/**
+ * 칩 클릭 분기(홈 HomeRoute·검색 SearchResultRoute 공통). 인증·낙찰은 바로 토글하고,
+ * 건물·경매·가격은 해당 시트를 여는 람다만 부른다. 시트를 여는 방법은 화면마다 다르므로 호출부가 넘긴다.
+ */
+fun ProductFilterActions.onFilterOptionClick(
+    option: FilterOption,
+    openBuildingTypeSheet: () -> Unit,
+    openAuctionStateSheet: () -> Unit,
+    openPriceRangeSheet: () -> Unit,
+) {
+    when (option) {
+        ToggleFilterType.VERIFIED -> changeVerifiedSelected()
+        ToggleFilterType.FINISHED_PRODUCT -> changeFinishedSelected()
+        is BuildingFilterType -> openBuildingTypeSheet()
+        is AuctionStatusFilterType -> openAuctionStateSheet()
+        is Price -> openPriceRangeSheet()
+    }
 }
