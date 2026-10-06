@@ -15,13 +15,8 @@ import com.estateslug.slug.home.SearchQuery
 import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.productfilter.PriceFilterSpec
+import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.productfilter.ProductFilterState
-import com.estateslug.slug.productfilter.TempProductCounter
-import com.estateslug.slug.productfilter.applyTo
-import com.estateslug.slug.productfilter.toButtonStates
-import com.estateslug.slug.productfilter.withTempAuctionStatuses
-import com.estateslug.slug.productfilter.withTempBuildingTypes
-import com.estateslug.slug.productfilter.withTempPrice
 import com.estateslug.slug.search.navigation.RouteSearchResult
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
@@ -35,6 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -70,51 +66,35 @@ class SearchViewModel @Inject constructor(
     private val _numberOfProduct = MutableStateFlow(0L)
     val numberOfProduct = _numberOfProduct.asStateFlow()
 
-    // 정렬
-    private val _selectedSortingType = MutableStateFlow(SortingType.NEWEST)
-    val selectedSortingType = _selectedSortingType.asStateFlow()
-
-    // 필터 버튼 UI 상태
-    private val _stateList: MutableStateFlow<List<FilterButtonState>> =
-        MutableStateFlow(FilterButtonState.defaultStateList)
-    val stateList get() = _stateList.asStateFlow()
-
-    // 개별 필터 상태
-    private var isVerifiedFilterSelected = false
-
-    private val _buildingFilterSelectedList: MutableStateFlow<List<BuildingFilterType>> =
-        MutableStateFlow(listOf())
-    val buildingFilterSelectedList get() = _buildingFilterSelectedList.asStateFlow()
-
-    private val _auctionStateFilterSelectedList: MutableStateFlow<List<AuctionStatusFilterType>> =
-        MutableStateFlow(listOf())
-    val auctionStateFilterSelectedList get() = _auctionStateFilterSelectedList.asStateFlow()
-
-    private val _minPrice: MutableStateFlow<Long> = MutableStateFlow(PriceFilterSpec.MIN_PRICE)
-    val minPrice get() = _minPrice.asStateFlow()
-    private val _maxPrice: MutableStateFlow<Long> = MutableStateFlow(PriceFilterSpec.MAX_PRICE)
-    val maxPrice get() = _maxPrice.asStateFlow()
-
-    private val _priceRange: MutableStateFlow<Price> =
-        MutableStateFlow(Price.Range(PriceFilterSpec.MIN_PRICE, PriceFilterSpec.MAX_PRICE))
-    val priceRange get() = _priceRange.asStateFlow()
-
-    private var isFinishedProductFilterSelected = false
-
-
-    // 바텀시트 내 매물 수 표시용
-    private val tempCounter = TempProductCounter(
+    /**
+     * 필터·정렬·바텀시트 임시 개수. 첫 조회 키워드는 trim 없이 ifBlank,
+     * 검색어 확정·필터 변경 뒤에는 입력값을 trim한 키워드 위에 현재 필터를 얹는다
+     */
+    val filter = ProductFilterController(
         scope = viewModelScope,
-        fetchTotalCount = { query ->
+        initialQuery = SearchQuery(keyword = _searchKeyword.value.ifBlank { "unknown" }),
+        baseQuery = { SearchQuery(keyword = _searchKeyword.value.trim().ifBlank { "unknown" }) },
+        fetchCount = { query ->
             remoteSearchRepository.getProductListByCursor("", query).map { it.totalCount }
         },
+        currentTotalCount = { _numberOfProduct.value },
     )
-    val tempProductSize: StateFlow<Long> = tempCounter.count
-    val isTempCountLoading: StateFlow<Boolean> = tempCounter.isLoading
 
-    private val _queryState = MutableStateFlow(
-        SearchQuery(keyword = _searchKeyword.value.ifBlank { "unknown" })
-    )
+    // 바텀시트가 아직 VM에서 직접 읽는 값 — 시트가 filter를 받게 되면 지운다(UI 전용 임시 파생)
+    val selectedSortingType: StateFlow<SortingType> = filterField { it.sortingType }
+    val buildingFilterSelectedList: StateFlow<List<BuildingFilterType>> = filterField { it.buildingTypes }
+    val auctionStateFilterSelectedList: StateFlow<List<AuctionStatusFilterType>> =
+        filterField { it.auctionStatuses }
+    val priceRange: StateFlow<Price> = filterField { it.price }
+    val minPrice: StateFlow<Long> = MutableStateFlow(PriceFilterSpec.MIN_PRICE).asStateFlow()
+    val maxPrice: StateFlow<Long> = MutableStateFlow(PriceFilterSpec.MAX_PRICE).asStateFlow()
+
+    // 필터 버튼 UI 상태
+    val stateList: StateFlow<List<FilterButtonState>> = filter.buttonStates
+
+    // 바텀시트 내 매물 수 표시용
+    val tempProductSize: StateFlow<Long> = filter.tempProductSize
+    val isTempCountLoading: StateFlow<Boolean> = filter.isTempCountLoading
 
     private val _paginationState = MutableStateFlow(CursorPaginationState<ProductItemUiModel>())
     val paginationState: StateFlow<CursorPaginationState<ProductItemUiModel>> =
@@ -123,7 +103,7 @@ class SearchViewModel @Inject constructor(
     private val paginator = CursorPaginator(
         state = _paginationState,
         fetchPage = { cursor ->
-            val query = _queryState.value
+            val query = filter.appliedQuery.value
             val page = remoteSearchRepository.getProductListByCursorWithFavorites(cursor, query)
             com.estateslug.slug.util.CursorPage(
                 items = page.items.map { it.toUiModel() },
@@ -135,7 +115,7 @@ class SearchViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _queryState
+            filter.appliedQuery
                 .debounce(250)
                 .distinctUntilChanged()
                 .collectLatest {
@@ -143,7 +123,7 @@ class SearchViewModel @Inject constructor(
                     paginator.loadInitial()
                     val totalCount = _paginationState.value.totalCount
                     _numberOfProduct.emit(totalCount)
-                    tempCounter.setCount(totalCount)
+                    filter.onTotalCountLoaded(totalCount)
                 }
         }
     }
@@ -180,7 +160,7 @@ class SearchViewModel @Inject constructor(
             if (trimmed.isBlank()) return@launch
             addToRecentSearches(trimmed)
             _searchKeyword.update { trimmed }
-            refreshPagingByCurrentFilters()
+            filter.refresh()
         }
     }
 
@@ -201,7 +181,7 @@ class SearchViewModel @Inject constructor(
                 query = SearchQuery(keyword = trimmed)
             ).onSuccess { result ->
                 if (result.totalCount > 0) {
-                    refreshPagingByCurrentFilters()
+                    filter.refresh()
                     onHasResult()
                 } else {
                     _isSearchResultEmpty.value = true
@@ -233,68 +213,19 @@ class SearchViewModel @Inject constructor(
 
     // --- 필터/정렬 ---
 
-    fun changeVerifiedSelected() {
-        isVerifiedFilterSelected = !isVerifiedFilterSelected
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
+    fun changeVerifiedSelected() = filter.changeVerifiedSelected()
 
-    fun changeBuildingFilterSelectList(list: List<BuildingFilterType>) {
-        _buildingFilterSelectedList.update {
-            BuildingFilterType.entries.filter { list.contains(it) }
-        }
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
+    fun changeBuildingFilterSelectList(list: List<BuildingFilterType>) =
+        filter.changeBuildingFilterSelectList(list)
 
-    fun changeAuctionFilterSelectList(list: List<AuctionStatusFilterType>) {
-        _auctionStateFilterSelectedList.update {
-            AuctionStatusFilterType.entries.filter { list.contains(it) }
-        }
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
+    fun changeAuctionFilterSelectList(list: List<AuctionStatusFilterType>) =
+        filter.changeAuctionFilterSelectList(list)
 
-    fun changePriceRange(price: Price) {
-        _priceRange.update { price }
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
+    fun changePriceRange(price: Price) = filter.changePriceRange(price)
 
+    fun changeFinishedSelected() = filter.changeFinishedSelected()
 
-    fun changeFinishedSelected() {
-        isFinishedProductFilterSelected = !isFinishedProductFilterSelected
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
-
-    fun requestChangeSortingType(type: SortingType) {
-        _selectedSortingType.value = type
-        refreshPagingByCurrentFilters()
-    }
-
-    /** 흩어진 필터 필드를 공통 상태로 묶는다 — 칩·쿼리 조립은 ProductFilterState에 맡긴다 */
-    private fun currentState(): ProductFilterState = ProductFilterState(
-        isVerifiedSelected = isVerifiedFilterSelected,
-        buildingTypes = buildingFilterSelectedList.value,
-        auctionStatuses = auctionStateFilterSelectedList.value,
-        price = priceRange.value,
-        isFinishedSelected = isFinishedProductFilterSelected,
-        sortingType = selectedSortingType.value,
-    )
-
-    private fun updateFilterState() {
-        _stateList.value = currentState().toButtonStates()
-    }
-
-    private fun refreshPagingByCurrentFilters() {
-        _queryState.value = buildQueryFromCurrentStates()
-    }
-
-    private fun buildQueryFromCurrentStates(): SearchQuery =
-        currentState().applyTo(
-            SearchQuery(keyword = _searchKeyword.value.trim().ifBlank { "unknown" })
-        )
+    fun requestChangeSortingType(type: SortingType) = filter.requestChangeSortingType(type)
 
     private suspend fun addToRecentSearches(keyword: String) {
         recentSearchRepository.addRecentSearch(keyword)
@@ -306,19 +237,20 @@ class SearchViewModel @Inject constructor(
             .onFailure { _autoCompleteResults.update { emptyList() } }
     }
 
-    fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) {
-        tempCounter.request(_queryState.value.withTempBuildingTypes(tempList))
-    }
+    fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) =
+        filter.updateTempBuildingFilter(tempList)
 
-    fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) {
-        tempCounter.request(_queryState.value.withTempAuctionStatuses(tempList))
-    }
+    fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) =
+        filter.updateTempAuctionFilter(tempList)
 
-    fun updateTempPriceRange(price: Price) {
-        tempCounter.request(_queryState.value.withTempPrice(price))
-    }
+    fun updateTempPriceRange(price: Price) = filter.updateTempPriceRange(price)
 
-    fun fetchTempCountFromTotal() = tempCounter.postCount { _numberOfProduct.value }
+    fun fetchTempCountFromTotal() = filter.fetchTempCountFromTotal()
 
-    fun clearTempQuery() = tempCounter.clear()
+    fun clearTempQuery() = filter.clearTempCount()
+
+    private fun <T> filterField(select: (ProductFilterState) -> T): StateFlow<T> =
+        filter.filterState
+            .map(select)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, select(filter.filterState.value))
 }

@@ -15,18 +15,11 @@ import com.estateslug.slug.home.bottomsheet.location.Location.Companion.toRegion
 import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.productfilter.PriceFilterSpec
+import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.productfilter.ProductFilterState
-import com.estateslug.slug.productfilter.TempProductCounter
-import com.estateslug.slug.productfilter.applyTo
-import com.estateslug.slug.productfilter.toButtonStates
-import com.estateslug.slug.productfilter.withTempAuctionStatuses
-import com.estateslug.slug.productfilter.withTempBuildingTypes
-import com.estateslug.slug.productfilter.withTempPrice
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +28,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -46,30 +40,56 @@ class HomeViewModel @Inject constructor(
     private val favoriteStateStore: FavoriteStateStore,
 ) : ViewModel() {
 
-    private val _queryState = MutableStateFlow(SearchQuery())
-//    val queryState = _queryState.asStateFlow()
+    //HOME location
 
-    private val _selectedSortingType: MutableStateFlow<SortingType> =
-        MutableStateFlow(SortingType.NEWEST)
-    val selectedSortingType = _selectedSortingType.asStateFlow()
+    private val _selectedMainLocation: MutableStateFlow<Location.LocationMain> =
+        MutableStateFlow(Location.LocationMain.ALL)
+    val selectedMainLocation: StateFlow<Location.LocationMain> = _selectedMainLocation.asStateFlow()
 
-    private val _stateList: MutableStateFlow<List<FilterButtonState>> =
-        MutableStateFlow(FilterButtonState.defaultStateList)
-    val stateList get() = _stateList.asStateFlow()
+    private val _selectedSubLocation: MutableStateFlow<Location.LocationSub> =
+        MutableStateFlow(Location.LocationSub.ALL.ALL)
+    val selectedSubLocation: StateFlow<Location.LocationSub> = _selectedSubLocation.asStateFlow()
+
+    //HOME location
 
     // init의 수집기가 쓰므로 init보다 먼저 선언한다(F04)
     private val _numberOfProduct: MutableStateFlow<Long> = MutableStateFlow(0L)
     val numberOfProduct = _numberOfProduct.asStateFlow()
 
-    // 바텀시트 내 매물 수 표시용
-    private val tempCounter = TempProductCounter(
+    /**
+     * 필터·정렬·바텀시트 임시 개수. 첫 조회는 SearchQuery()(district "unkwon"),
+     * 필터·지역을 바꾼 뒤부터는 지역이 들어간 기본 조건 위에 현재 필터를 얹는다
+     */
+    val filter = ProductFilterController(
         scope = viewModelScope,
-        fetchTotalCount = { query ->
+        initialQuery = SearchQuery(),
+        baseQuery = {
+            SearchQuery(
+                keyword = "unknown",//TODO : 검색에서는 처리 되어야함!
+                region = selectedMainLocation.value.toRegion(),
+                district = selectedSubLocation.value.toDistrict(),
+            )
+        },
+        fetchCount = { query ->
             remoteSearchRepository.getProductListByCursor("", query).map { it.totalCount }
         },
+        currentTotalCount = { _numberOfProduct.value },
     )
-    val tempProductSize: StateFlow<Long> = tempCounter.count
-    val isTempCountLoading: StateFlow<Boolean> = tempCounter.isLoading
+
+    // 바텀시트가 아직 VM에서 직접 읽는 값 — 시트가 filter를 받게 되면 지운다(UI 전용 임시 파생)
+    val selectedSortingType: StateFlow<SortingType> = filterField { it.sortingType }
+    val buildingFilterSelectedList: StateFlow<List<BuildingFilterType>> = filterField { it.buildingTypes }
+    val auctionStateFilterSelectedList: StateFlow<List<AuctionStatusFilterType>> =
+        filterField { it.auctionStatuses }
+    val priceRange: StateFlow<Price> = filterField { it.price }
+    val minPrice: StateFlow<Long> = MutableStateFlow(PriceFilterSpec.MIN_PRICE).asStateFlow()
+    val maxPrice: StateFlow<Long> = MutableStateFlow(PriceFilterSpec.MAX_PRICE).asStateFlow()
+
+    val stateList: StateFlow<List<FilterButtonState>> = filter.buttonStates
+
+    // 바텀시트 내 매물 수 표시용
+    val tempProductSize: StateFlow<Long> = filter.tempProductSize
+    val isTempCountLoading: StateFlow<Boolean> = filter.isTempCountLoading
 
     // raw 상태는 서버 진실 그대로 두고(스마트 리프레시 hasSameData 비오염),
     // 관심 오버레이는 방출 시점에 병합한다
@@ -82,7 +102,7 @@ class HomeViewModel @Inject constructor(
     private val paginator = CursorPaginator(
         state = _paginationState,
         fetchPage = { cursor ->
-            val query = _queryState.value
+            val query = filter.appliedQuery.value
             val page = remoteSearchRepository.getProductListByCursorWithFavorites(cursor, query)
             val items = page.items.map { it.toUiModel() }
             favoriteStateStore.onServerStateObserved(items.associate { it.id to it.isFavorite })
@@ -96,7 +116,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _queryState
+            filter.appliedQuery
                 .debounce(250)
                 .distinctUntilChanged()
                 .collectLatest {
@@ -104,7 +124,7 @@ class HomeViewModel @Inject constructor(
                     paginator.loadInitial()
                     val totalCount = _paginationState.value.totalCount
                     _numberOfProduct.emit(totalCount)
-                    tempCounter.setCount(totalCount)
+                    filter.onTotalCountLoaded(totalCount)
                 }
         }
         viewModelScope.launch {
@@ -129,105 +149,19 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { paginator.loadInitial() }
     }
 
-    private var isFinishedProductFilterSelected = false
-    private var isVerifiedFilterSelected = false
-    private val _buildingFilterSelectedList: MutableStateFlow<List<BuildingFilterType>> =
-        MutableStateFlow(listOf())
-    val buildingFilterSelectedList get() = _buildingFilterSelectedList.asStateFlow()
+    fun changeFinishedSelected() = filter.changeFinishedSelected()
 
-    private val _auctionStateFilterSelectedList: MutableStateFlow<List<AuctionStatusFilterType>> =
-        MutableStateFlow(listOf())
-    val auctionStateFilterSelectedList get() = _auctionStateFilterSelectedList.asStateFlow()
+    fun changeAuctionFilterSelectList(list: List<AuctionStatusFilterType>) =
+        filter.changeAuctionFilterSelectList(list)
 
-    private val _minPrice: MutableStateFlow<Long> = MutableStateFlow(PriceFilterSpec.MIN_PRICE)
-    val minPrice get() = _minPrice.asStateFlow()
-    private val _maxPrice: MutableStateFlow<Long> = MutableStateFlow(PriceFilterSpec.MAX_PRICE)
-    val maxPrice get() = _maxPrice.asStateFlow()
+    fun changeBuildingFilterSelectList(list: List<BuildingFilterType>) =
+        filter.changeBuildingFilterSelectList(list)
 
-    private val _priceRange: MutableStateFlow<Price> =
-        MutableStateFlow(Price.Range(minPrice.value, maxPrice.value))
-    val priceRange get() = _priceRange.asStateFlow()
+    fun changeVerifiedSelected() = filter.changeVerifiedSelected()
 
-    //HOME location
+    fun changePriceRange(price: Price) = filter.changePriceRange(price)
 
-    private val _selectedMainLocation: MutableStateFlow<Location.LocationMain> =
-        MutableStateFlow(Location.LocationMain.ALL)
-    val selectedMainLocation get() = _selectedMainLocation.asStateFlow()
-
-    private val _selectedSubLocation: MutableStateFlow<Location.LocationSub> =
-        MutableStateFlow(Location.LocationSub.ALL.ALL)
-    val selectedSubLocation get() = _selectedSubLocation.asStateFlow()
-
-    //HOME location
-
-
-    /** 흩어진 필터 필드를 공통 상태로 묶는다 — 칩·쿼리 조립은 ProductFilterState에 맡긴다 */
-    private fun currentState(): ProductFilterState = ProductFilterState(
-        isVerifiedSelected = isVerifiedFilterSelected,
-        buildingTypes = buildingFilterSelectedList.value,
-        auctionStatuses = auctionStateFilterSelectedList.value,
-        price = priceRange.value,
-        isFinishedSelected = isFinishedProductFilterSelected,
-        sortingType = selectedSortingType.value,
-    )
-
-    private fun updateFilterState() {
-        _stateList.value = currentState().toButtonStates()
-    }
-
-    private fun refreshPagingByCurrentFilters() {
-        _queryState.value = buildQueryFromCurrentStates()
-    }
-
-    private fun buildQueryFromCurrentStates(): SearchQuery =
-        currentState().applyTo(
-            SearchQuery(
-                keyword = "unknown",//TODO : 검색에서는 처리 되어야함!
-                region = selectedMainLocation.value.toRegion(),
-                district = selectedSubLocation.value.toDistrict(),
-            )
-        )
-
-    fun changeFinishedSelected() {
-        isFinishedProductFilterSelected = !isFinishedProductFilterSelected
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
-
-    fun changeAuctionFilterSelectList(list: List<AuctionStatusFilterType>) {
-        //TODO : 더나은 sorting이 필요 할 것으로 예상.
-        _auctionStateFilterSelectedList.update {
-            AuctionStatusFilterType.entries.filter { list.contains(it) }
-        }
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
-
-    fun changeBuildingFilterSelectList(list: List<BuildingFilterType>) {
-        //TODO : 더나은 sorting이 필요 할 것으로 예상.
-        _buildingFilterSelectedList.update {
-            BuildingFilterType.entries.filter { list.contains(it) }
-        }
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
-
-    fun changeVerifiedSelected() {
-        isVerifiedFilterSelected = !isVerifiedFilterSelected
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
-
-    fun changePriceRange(price: Price) {
-        _priceRange.update { price }
-        updateFilterState()
-        refreshPagingByCurrentFilters()
-    }
-
-    fun requestChangeSortingType(type: SortingType) {
-        _selectedSortingType.value = type
-        refreshPagingByCurrentFilters()
-    }
+    fun requestChangeSortingType(type: SortingType) = filter.requestChangeSortingType(type)
 
     //HOME location
     fun requestChangeLocationChanged(
@@ -238,25 +172,26 @@ class HomeViewModel @Inject constructor(
         _selectedSubLocation.update { subLocation }
 
         //TODO : filter초기화
-        refreshPagingByCurrentFilters()
+        filter.refresh()
     }
     //HOME location
 
-    fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) {
-        tempCounter.request(_queryState.value.withTempBuildingTypes(tempList))
-    }
+    fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) =
+        filter.updateTempBuildingFilter(tempList)
 
-    fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) {
-        tempCounter.request(_queryState.value.withTempAuctionStatuses(tempList))
-    }
+    fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) =
+        filter.updateTempAuctionFilter(tempList)
 
-    fun updateTempPriceRange(price: Price) {
-        tempCounter.request(_queryState.value.withTempPrice(price))
-    }
+    fun updateTempPriceRange(price: Price) = filter.updateTempPriceRange(price)
 
-    fun fetchTempCountFromTotal() = tempCounter.postCount { _numberOfProduct.value }
+    fun fetchTempCountFromTotal() = filter.fetchTempCountFromTotal()
 
-    fun clearTempQuery() = tempCounter.clear()
+    fun clearTempQuery() = filter.clearTempCount()
+
+    private fun <T> filterField(select: (ProductFilterState) -> T): StateFlow<T> =
+        filter.filterState
+            .map(select)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, select(filter.filterState.value))
 }
 
 
