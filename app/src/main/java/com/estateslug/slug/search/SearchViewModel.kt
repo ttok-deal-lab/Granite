@@ -16,6 +16,7 @@ import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.productfilter.PriceFilterSpec
 import com.estateslug.slug.productfilter.ProductFilterState
+import com.estateslug.slug.productfilter.TempProductCounter
 import com.estateslug.slug.productfilter.applyTo
 import com.estateslug.slug.productfilter.toButtonStates
 import com.estateslug.slug.productfilter.withTempAuctionStatuses
@@ -102,13 +103,14 @@ class SearchViewModel @Inject constructor(
 
 
     // 바텀시트 내 매물 수 표시용
-    private val _tempProductSize: MutableStateFlow<Long> = MutableStateFlow(0L)
-    val tempProductSize get() = _tempProductSize.asStateFlow()
-
-    private val _isTempCountLoading: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isTempCountLoading: StateFlow<Boolean> = _isTempCountLoading.asStateFlow()
-
-    private var _tempCountJob: Job? = null
+    private val tempCounter = TempProductCounter(
+        scope = viewModelScope,
+        fetchTotalCount = { query ->
+            remoteSearchRepository.getProductListByCursor("", query).map { it.totalCount }
+        },
+    )
+    val tempProductSize: StateFlow<Long> = tempCounter.count
+    val isTempCountLoading: StateFlow<Boolean> = tempCounter.isLoading
 
     private val _queryState = MutableStateFlow(
         SearchQuery(keyword = _searchKeyword.value.ifBlank { "unknown" })
@@ -141,7 +143,7 @@ class SearchViewModel @Inject constructor(
                     paginator.loadInitial()
                     val totalCount = _paginationState.value.totalCount
                     _numberOfProduct.emit(totalCount)
-                    _tempProductSize.emit(totalCount)
+                    tempCounter.setCount(totalCount)
                 }
         }
     }
@@ -305,35 +307,18 @@ class SearchViewModel @Inject constructor(
     }
 
     fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) {
-        fetchTempCount(_queryState.value.withTempBuildingTypes(tempList))
+        tempCounter.request(_queryState.value.withTempBuildingTypes(tempList))
     }
 
     fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) {
-        fetchTempCount(_queryState.value.withTempAuctionStatuses(tempList))
+        tempCounter.request(_queryState.value.withTempAuctionStatuses(tempList))
     }
 
     fun updateTempPriceRange(price: Price) {
-        fetchTempCount(_queryState.value.withTempPrice(price))
+        tempCounter.request(_queryState.value.withTempPrice(price))
     }
 
-    private fun fetchTempCount(query: SearchQuery) {
-        _tempCountJob?.cancel()
-        _tempCountJob = viewModelScope.launch {
-            _isTempCountLoading.value = true
-            delay(300)
-            remoteSearchRepository.getProductListByCursor("", query)
-                .onSuccess { _tempProductSize.emit(it.totalCount) }
-            _isTempCountLoading.value = false
-        }
-    }
+    fun fetchTempCountFromTotal() = tempCounter.postCount { _numberOfProduct.value }
 
-    fun fetchTempCountFromTotal() {
-        viewModelScope.launch { _tempProductSize.emit(_numberOfProduct.value) }
-    }
-
-    fun clearTempQuery() {
-        _tempCountJob?.cancel()
-        _isTempCountLoading.value = false
-        viewModelScope.launch { _tempProductSize.emit(0L) }
-    }
+    fun clearTempQuery() = tempCounter.clear()
 }

@@ -16,6 +16,7 @@ import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.productfilter.PriceFilterSpec
 import com.estateslug.slug.productfilter.ProductFilterState
+import com.estateslug.slug.productfilter.TempProductCounter
 import com.estateslug.slug.productfilter.applyTo
 import com.estateslug.slug.productfilter.toButtonStates
 import com.estateslug.slug.productfilter.withTempAuctionStatuses
@@ -26,8 +27,6 @@ import com.estateslug.slug.util.CursorPaginator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,6 +56,21 @@ class HomeViewModel @Inject constructor(
     private val _stateList: MutableStateFlow<List<FilterButtonState>> =
         MutableStateFlow(FilterButtonState.defaultStateList)
     val stateList get() = _stateList.asStateFlow()
+
+    // init의 수집기가 쓰므로 init보다 먼저 선언한다(F04)
+    private val _numberOfProduct: MutableStateFlow<Long> = MutableStateFlow(0L)
+    val numberOfProduct = _numberOfProduct.asStateFlow()
+
+    // 바텀시트 내 매물 수 표시용
+    private val tempCounter = TempProductCounter(
+        scope = viewModelScope,
+        fetchTotalCount = { query ->
+            remoteSearchRepository.getProductListByCursor("", query).map { it.totalCount }
+        },
+    )
+    val tempProductSize: StateFlow<Long> = tempCounter.count
+    val isTempCountLoading: StateFlow<Boolean> = tempCounter.isLoading
+
     // raw 상태는 서버 진실 그대로 두고(스마트 리프레시 hasSameData 비오염),
     // 관심 오버레이는 방출 시점에 병합한다
     private val _paginationState = MutableStateFlow(CursorPaginationState<ProductItemUiModel>())
@@ -80,8 +94,6 @@ class HomeViewModel @Inject constructor(
         }
     )
 
-    private var _tempCountJob: Job? = null
-
     init {
         viewModelScope.launch {
             _queryState
@@ -92,7 +104,7 @@ class HomeViewModel @Inject constructor(
                     paginator.loadInitial()
                     val totalCount = _paginationState.value.totalCount
                     _numberOfProduct.emit(totalCount)
-                    _tempProductSize.emit(totalCount)
+                    tempCounter.setCount(totalCount)
                 }
         }
         viewModelScope.launch {
@@ -116,16 +128,6 @@ class HomeViewModel @Inject constructor(
     fun retryInitialLoad() {
         viewModelScope.launch { paginator.loadInitial() }
     }
-
-    private val _numberOfProduct: MutableStateFlow<Long> = MutableStateFlow(0L)
-    val numberOfProduct = _numberOfProduct.asStateFlow()
-
-    private val _tempProductSize: MutableStateFlow<Long> = MutableStateFlow(0L)
-    val tempProductSize get() = _tempProductSize.asStateFlow()
-
-    private val _isTempCountLoading: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isTempCountLoading: StateFlow<Boolean> = _isTempCountLoading.asStateFlow()
-
 
     private var isFinishedProductFilterSelected = false
     private var isVerifiedFilterSelected = false
@@ -241,40 +243,20 @@ class HomeViewModel @Inject constructor(
     //HOME location
 
     fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) {
-        fetchTempCount(_queryState.value.withTempBuildingTypes(tempList))
+        tempCounter.request(_queryState.value.withTempBuildingTypes(tempList))
     }
 
     fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) {
-        fetchTempCount(_queryState.value.withTempAuctionStatuses(tempList))
+        tempCounter.request(_queryState.value.withTempAuctionStatuses(tempList))
     }
 
     fun updateTempPriceRange(price: Price) {
-        fetchTempCount(_queryState.value.withTempPrice(price))
+        tempCounter.request(_queryState.value.withTempPrice(price))
     }
 
-    private fun fetchTempCount(query: SearchQuery) {
-        _tempCountJob?.cancel()
-        _tempCountJob = viewModelScope.launch {
-            _isTempCountLoading.value = true
-            delay(300)
-            remoteSearchRepository.getProductListByCursor("", query)
-                .onSuccess { _tempProductSize.emit(it.totalCount) }
-            _isTempCountLoading.value = false
-        }
-    }
+    fun fetchTempCountFromTotal() = tempCounter.postCount { _numberOfProduct.value }
 
-    fun fetchTempCountFromTotal() {
-        viewModelScope.launch {
-            _tempProductSize.emit(_numberOfProduct.value)
-        }
-    }
-
-
-    fun clearTempQuery() {
-        _tempCountJob?.cancel()
-        _isTempCountLoading.value = false
-        viewModelScope.launch { _tempProductSize.emit(0L) }
-    }
+    fun clearTempQuery() = tempCounter.clear()
 }
 
 
