@@ -11,9 +11,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
-import com.estateslug.slug.home.bottomsheet.filter.FilterContent
-import com.estateslug.slug.home.bottomsheet.filter.PriceRangeFilter
-import com.estateslug.slug.home.bottomsheet.sorting.SortingTypeItemList
+import com.estateslug.slug.productfilter.ui.FilterContent
+import com.estateslug.slug.productfilter.ui.PriceRangeFilter
+import com.estateslug.slug.productfilter.ui.SortingTypeItemList
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.util.formatProductCount
 import kotlinx.coroutines.flow.MutableStateFlow

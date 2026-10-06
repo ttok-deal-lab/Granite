@@ -1,4 +1,4 @@
-package com.estateslug.slug.home.bottomsheet.filter
+package com.estateslug.slug.productfilter.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

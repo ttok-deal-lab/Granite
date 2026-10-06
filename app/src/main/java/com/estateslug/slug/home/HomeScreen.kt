@@ -18,6 +18,7 @@ import com.estateslug.slug.productfilter.FilterOption
 import com.estateslug.slug.productfilter.Price
 import com.estateslug.slug.productfilter.SortingType
 import com.estateslug.slug.productfilter.ToggleFilterType
+import com.estateslug.slug.productfilter.ui.ProductFilterBar
 import com.estateslug.slug.ui.component.ProductListEmpty
 import com.estateslug.slug.ui.component.ProductListError
 import com.estateslug.slug.util.CursorPaginationState
@@ -49,7 +50,7 @@ fun HomeScreen(
             onSearchClick = onSearchClick,
             onNotificationClick = onNotificationClick,
         )
-        HomeFilterBar(
+        ProductFilterBar(
             isLoading = paginationState.isInitialLoading,
             verifiedProductExist = verifiedProductExist,
             numberOfProduct = numberOfProduct,

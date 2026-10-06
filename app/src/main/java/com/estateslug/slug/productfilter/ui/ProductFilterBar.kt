@@ -1,4 +1,4 @@
-package com.estateslug.slug.home
+package com.estateslug.slug.productfilter.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -25,7 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
-import com.estateslug.slug.home.component.FilterButton
 import com.estateslug.slug.productfilter.AuctionStatusFilterType
 import com.estateslug.slug.productfilter.BuildingFilterType
 import com.estateslug.slug.productfilter.FilterButtonState
@@ -41,7 +40,7 @@ import com.estateslug.slug.util.blockingClickable
 import com.estateslug.slug.util.formatProductCount
 
 @Composable
-fun HomeFilterBar(
+fun ProductFilterBar(
     verifiedProductExist: Boolean,
     numberOfProduct: Long,
     sortTypeName: String,
@@ -187,7 +186,7 @@ fun VerifiedProductAnnounce() {
 
 @Composable
 @Preview
-fun PreviewHomeFilterBar() {
+fun PreviewProductFilterBar() {
     val stateList: List<FilterButtonState> = listOf(
         FilterButtonState(
             isFilterSelected = true,
@@ -216,7 +215,7 @@ fun PreviewHomeFilterBar() {
     val sortTypeName: String = "최신 등록순"
     val onSortingClick: () -> Unit = { }
     val onFilterClick: (FilterOption) -> Unit = { }
-    HomeFilterBar(
+    ProductFilterBar(
         verifiedProductExist = verifiedProductExist,
         numberOfProduct = numberOfProduct,
         sortTypeName = sortTypeName,

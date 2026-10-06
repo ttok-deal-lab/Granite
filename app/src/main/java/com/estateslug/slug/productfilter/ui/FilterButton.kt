@@ -1,4 +1,4 @@
-package com.estateslug.slug.home.component
+package com.estateslug.slug.productfilter.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
