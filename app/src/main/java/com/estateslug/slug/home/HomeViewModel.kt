@@ -59,7 +59,7 @@ class HomeViewModel @Inject constructor(
         initialQuery = SearchQuery(),
         baseQuery = {
             SearchQuery(
-                keyword = "unknown",//TODO : 검색에서는 처리 되어야함!
+                keyword = "unknown", // 홈은 키워드 검색이 없다 — 검색 화면은 SearchViewModel이 자기 baseQuery에 넣는다
                 region = selectedMainLocation.value.toRegion(),
                 district = selectedSubLocation.value.toDistrict(),
             )

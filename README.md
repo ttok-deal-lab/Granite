@@ -99,7 +99,8 @@ app/src/main/java/com/estateslug/slug/
 │   ├── component/       #   재사용 컴포넌트, Skeleton/Shimmer
 │   │   └── icon/        #     색이 둘 이상인 아이콘·로그인 로고 (Kotlin ImageVector, 층별 토큰)
 │   └── theme/           #   Material 3 라이트/다크 스킴, 의미 색 토큰(SlugColors), 화면 테마(ThemeModeManager)
-├── home/                # 홈 (매물 목록 + 필터)
+├── home/                # 홈 (매물 목록 + 지역 선택)
+├── productfilter/       # 홈·검색 공통 매물 필터 — 상태 보유자(ProductFilterController)·시트, ui/ 필터 바·칩 시트
 ├── detail/              # 매물 상세
 ├── search/              # 검색
 ├── favorite/            # 관심 매물
