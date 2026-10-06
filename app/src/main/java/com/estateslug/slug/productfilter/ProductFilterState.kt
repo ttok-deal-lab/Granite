@@ -1,5 +1,6 @@
 package com.estateslug.slug.productfilter
 
+import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.data.network.search.SoldOutStatus
 import com.estateslug.slug.data.network.search.VerificationStatus
 import com.estateslug.slug.home.AuctionStatusFilterType
@@ -7,7 +8,6 @@ import com.estateslug.slug.home.AuctionStatusFilterType.Companion.toAuctionFailC
 import com.estateslug.slug.home.BuildingFilterType
 import com.estateslug.slug.home.BuildingFilterType.Companion.toBuildType
 import com.estateslug.slug.home.Price
-import com.estateslug.slug.home.SearchQuery
 import com.estateslug.slug.home.ToggleFilterType
 import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState

@@ -1,6 +1,6 @@
 package com.estateslug.slug.productfilter
 
-import com.estateslug.slug.home.SearchQuery
+import com.estateslug.slug.data.network.search.SearchQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

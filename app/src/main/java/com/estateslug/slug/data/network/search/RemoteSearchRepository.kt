@@ -2,7 +2,6 @@ package com.estateslug.slug.data.network.search
 
 import com.estateslug.slug.domain.search.SearchResultPage
 import com.estateslug.slug.domain.user.GetFavoriteStatusUseCase
-import com.estateslug.slug.home.SearchQuery
 import com.estateslug.slug.util.CursorPage
 import javax.inject.Inject
 

@@ -1,7 +1,7 @@
 package com.estateslug.slug.productfilter
 
+import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.data.network.search.VerificationStatus
-import com.estateslug.slug.home.SearchQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope

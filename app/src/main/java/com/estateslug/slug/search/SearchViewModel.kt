@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.estateslug.slug.data.local.search.RecentSearchRepository
 import com.estateslug.slug.data.network.search.RemoteSearchRepository
+import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.home.ProductItemUiModel
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
-import com.estateslug.slug.home.SearchQuery
 import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.search.navigation.RouteSearchResult
 import com.estateslug.slug.util.CursorPaginationState

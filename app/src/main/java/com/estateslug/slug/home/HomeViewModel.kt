@@ -6,9 +6,7 @@ import com.estateslug.slug.data.favorite.FavoriteStateStore
 import com.estateslug.slug.data.favorite.withFavoriteOverride
 import com.estateslug.slug.data.favorite.withFavoriteOverrides
 import com.estateslug.slug.data.network.search.RemoteSearchRepository
-import com.estateslug.slug.data.network.search.SoldOutStatus
-import com.estateslug.slug.data.network.search.Sort
-import com.estateslug.slug.data.network.search.VerificationStatus
+import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
 import com.estateslug.slug.home.bottomsheet.location.Location
 import com.estateslug.slug.home.bottomsheet.location.Location.Companion.toRegion
@@ -143,19 +141,3 @@ class HomeViewModel @Inject constructor(
     }
     //HOME location
 }
-
-
-data class SearchQuery(
-    val keyword: String = "unknown",
-    val region: com.estateslug.slug.data.network.search.Region = com.estateslug.slug.data.network.search.Region.ALL,
-    val district: String = "unkwon",
-    val buildType: List<com.estateslug.slug.data.network.search.BuildType> = listOf(com.estateslug.slug.data.network.search.BuildType.ALL),
-    val auctionFailCount: List<com.estateslug.slug.data.network.search.AuctionFailCount> = listOf(
-        com.estateslug.slug.data.network.search.AuctionFailCount.ALL
-    ),
-    val verificationStatus: VerificationStatus = VerificationStatus.ALL,
-    val minimumPrice: Long = -1,
-    val maximumPrice: Long = -1,
-    val soldOutStatus: SoldOutStatus = SoldOutStatus.ALL,
-    val sort: Sort = Sort.LATEST_REGISTERED,
-)
