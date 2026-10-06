@@ -30,7 +30,6 @@ import com.estateslug.slug.home.bottomsheet.FilterChip
 import com.estateslug.slug.productfilter.AuctionStatusFilterType
 import com.estateslug.slug.productfilter.FilterOption
 import com.estateslug.slug.ui.component.button.basic.BasicButton
-import com.estateslug.slug.ui.component.button.basic.BasicTextButton
 import com.estateslug.slug.ui.component.button.basic.BasicButtonSizeType
 import com.estateslug.slug.ui.component.button.basic.BasicButtonStyle
 import com.estateslug.slug.ui.theme.SlugTheme

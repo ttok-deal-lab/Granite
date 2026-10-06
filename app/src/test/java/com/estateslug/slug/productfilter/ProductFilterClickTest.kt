@@ -100,8 +100,8 @@ class ProductFilterClickTest {
     fun `가격 칩은 Range·Above·Below 모두 가격 시트만 연다`() {
         listOf(
             Price.Range(PriceFilterSpec.MIN_PRICE, PriceFilterSpec.MAX_PRICE),
-            // 칩 기본 목록의 자리값(FilterButtonState.defaultStateList)도 같은 분기를 탄다
-            Price.Range(820_000_000, 820_000_000),
+            // 칩 기본 목록(FilterButtonState.defaultStateList)의 가격 자리값도 같은 분기를 탄다
+            FilterButtonState.defaultStateList.map { it.filterOption }.filterIsInstance<Price>().single(),
             Price.Above(50_000_000),
             Price.Below(100_000_000),
         ).forEach { option ->

@@ -54,16 +54,18 @@ internal fun HomeRoute(
         onProductClick(model.id)
     }
 
+    val openFilterSheet: (ProductFilterSheet) -> Unit = { sheet ->
+        mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(sheet))
+    }
     val onFilterClick: (FilterOption) -> Unit = { option ->
         homeViewModel.filter.onFilterOptionClick(
             option = option,
-            openBuildingTypeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.BuildingType)) },
-            openAuctionStateSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.AuctionState)) },
-            openPriceRangeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.PriceRange)) },
+            openBuildingTypeSheet = { openFilterSheet(ProductFilterSheet.BuildingType) },
+            openAuctionStateSheet = { openFilterSheet(ProductFilterSheet.AuctionState) },
+            openPriceRangeSheet = { openFilterSheet(ProductFilterSheet.PriceRange) },
         )
     }
-    val onSortingClick: () -> Unit =
-        { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.Sorting)) }
+    val onSortingClick: () -> Unit = { openFilterSheet(ProductFilterSheet.Sorting) }
     HomeScreen(
         padding = padding,
         lastSelectedSortType = filterState.sortingType,

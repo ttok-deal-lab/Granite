@@ -12,6 +12,8 @@ interface ProductFilterActions {
 
     /** 바텀시트 'N개 매물보기' 임시 개수 */
     val tempProductSize: StateFlow<Long>
+
+    /** 임시 개수 조회 중(버튼 스피너) */
     val isTempCountLoading: StateFlow<Boolean>
 
     fun changeVerifiedSelected()

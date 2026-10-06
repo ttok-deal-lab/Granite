@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.update
 
 // 홈·검색 공통 필터 바텀시트 본문. 그리는 부품(SortingTypeItemList·FilterContent·PriceRangeFilter)에
 // ProductFilterActions를 잇는 코드만 둔다.
+// 시트 종류(sealed interface)는 이름이 한 글자 다른 ProductFilterSheet.kt(단수형)의 ProductFilterSheet에 있다.
 // - 호스트의 when 분기마다 따로 호출한다. FilterContent의 키 없는 remember 초안이 시트 종류 사이에
 //   섞이지 않도록 건물·경매를 한 호출 위치로 합치지 않는다(F05·F35).
 // - ViewModel·hiltViewModel()·LocalContext 캐스트를 쓰지 않는다. actions는 호출하는 쪽이 넘긴다(F31·F39).

@@ -25,6 +25,7 @@ import com.estateslug.slug.util.formatProductCount
 fun HomeBottomSheetContent(
     bottomSheetType: HomeBottomSheetType,
     requestHideBottomSheet: () -> Unit,
+    // LocationSelect 분기에서도 평가되지만 LocationSelectorContent가 같은 owner에서 같은 인스턴스를 얻으므로 동작은 같다
     homeViewModel: HomeViewModel = hiltViewModel(),
 ) {
     when (bottomSheetType) {

@@ -1,6 +1,5 @@
 package com.estateslug.slug.productfilter
 
-
 /** 홈·검색 공통 가격 필터 범위. 값이 바뀌지 않으므로 StateFlow가 아니라 상수 */
 object PriceFilterSpec {
     const val MIN_PRICE: Long = 0L
@@ -35,7 +34,7 @@ fun Price.isPriceChipSelected(
     max: Long = PriceFilterSpec.MAX_PRICE,
 ): Boolean = if (this is Price.Range) start != min && end != max else true
 
-/** 시트 '전체' 문구 판정(PriceRangeFilter 106-116행과 같은 조건) */
+/** 시트 '전체' 문구 판정 — 시작이 min이고 끝이 max인 Range일 때만 true(Above·Below는 false) */
 fun Price.isWholeRange(
     min: Long = PriceFilterSpec.MIN_PRICE,
     max: Long = PriceFilterSpec.MAX_PRICE,
