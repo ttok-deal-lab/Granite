@@ -36,14 +36,14 @@ fun SearchResultRoute(
     onShowBottomSheet: (SearchBottomSheetType) -> Unit,
 ) {
     val numberOfProduct by viewModel.numberOfProduct.collectAsStateWithLifecycle()
-    val stateList by viewModel.stateList.collectAsStateWithLifecycle()
-    val selectedSortingType by viewModel.selectedSortingType.collectAsStateWithLifecycle()
+    val stateList by viewModel.filter.buttonStates.collectAsStateWithLifecycle()
+    val filterState by viewModel.filter.filterState.collectAsStateWithLifecycle()
     val paginationState by viewModel.paginationState.collectAsStateWithLifecycle()
 
     SearchResultScreen(
         numberOfProduct = numberOfProduct,
         stateList = stateList,
-        sortTypeName = stringResource(selectedSortingType.localizedText),
+        sortTypeName = stringResource(filterState.sortingType.localizedText),
         paginationState = paginationState,
         onItemClick = { item ->
             onItemClick(item.id)
@@ -52,11 +52,11 @@ fun SearchResultRoute(
         onRetryInitialLoad = { viewModel.retryInitialLoad() },
         onFilterClick = { filterOption ->
             when (filterOption) {
-                ToggleFilterType.VERIFIED -> viewModel.changeVerifiedSelected()
+                ToggleFilterType.VERIFIED -> viewModel.filter.changeVerifiedSelected()
                 is BuildingFilterType -> onShowBottomSheet(SearchBottomSheetType.BuildingType)
                 is AuctionStatusFilterType -> onShowBottomSheet(SearchBottomSheetType.AuctionState)
                 is Price -> onShowBottomSheet(SearchBottomSheetType.PriceRange)
-                ToggleFilterType.FINISHED_PRODUCT -> viewModel.changeFinishedSelected()
+                ToggleFilterType.FINISHED_PRODUCT -> viewModel.filter.changeFinishedSelected()
 
             }
         },

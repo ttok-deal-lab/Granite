@@ -16,7 +16,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,10 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
-import com.estateslug.slug.home.HomeViewModel
 import com.estateslug.slug.home.Price
 import com.estateslug.slug.home.bottomsheet.BottomSheetHead
 import com.estateslug.slug.home.component.SlugRangeSlider
@@ -46,44 +42,6 @@ import com.estateslug.slug.util.formatProductCount
 import com.estateslug.slug.util.numberToCurrency
 
 @Composable
-fun PriceRangeFilterContent(
-    requestHideBottomSheet: () -> Unit,
-    homeViewModel: HomeViewModel = hiltViewModel()
-) {
-    val valueOfItem by homeViewModel.tempProductSize.collectAsStateWithLifecycle()
-    val minValue by homeViewModel.minPrice.collectAsStateWithLifecycle()
-    val maxValue by homeViewModel.maxPrice.collectAsStateWithLifecycle()
-    val lastPrice by homeViewModel.priceRange.collectAsStateWithLifecycle()
-    var price: Price by remember { mutableStateOf(lastPrice) }
-    val isLoading by homeViewModel.isTempCountLoading.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) { homeViewModel.fetchTempCountFromTotal() }
-
-    fun onRangeChanged(value: Pair<Long, Long>) {
-        val result = priceFromSliderValues(value, minValue, maxValue)
-        price = result
-        homeViewModel.updateTempPriceRange(result)
-    }
-
-    val onConfirmClicked = {
-        homeViewModel.changePriceRange(price)
-        requestHideBottomSheet()
-    }
-
-    PriceRangeFilter(
-        valueOfItem = valueOfItem,
-        minValue = minValue,
-        maxValue = maxValue,
-        price = price,
-        onRangeChanged = ::onRangeChanged,
-        onConfirmClicked = onConfirmClicked,
-        isLoading = isLoading,
-    )
-
-}
-
-
-@Composable
 fun <T : Price> PriceRangeFilter(
     valueOfItem: Long,
     minValue: Long,
@@ -95,7 +53,7 @@ fun <T : Price> PriceRangeFilter(
 ) {
     val endString = "${numberToCurrency(maxValue)} 이상"//TODO i18n
     val startString = "${numberToCurrency(minValue)}"//TODO i18n
-    val buttonText = "${formatProductCount(valueOfItem)}개 매물보기"
+    val buttonText = stringResource(R.string.product_filter_show_count, formatProductCount(valueOfItem))
 
     val rangeString =
         if (price.isWholeRange(minValue, maxValue)) stringResource(R.string.filter_price_all)

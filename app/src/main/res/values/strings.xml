@@ -152,6 +152,9 @@
 
     <string name="filter_price_all" translatable="false">전체</string>
 
+    <!-- 필터 바텀시트 확정 버튼. %1$s = 매물 개수 표기 -->
+    <string name="product_filter_show_count" translatable="false">%1$s개 매물보기</string>
+
     <!-- Detailed BottomSheet-->
     <string name="detailed_bottom_confirm" translatable="false">확인</string>
 

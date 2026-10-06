@@ -31,7 +31,7 @@ internal fun HomeRoute(
     homeViewModel: HomeViewModel = hiltViewModel(viewModelStoreOwner = LocalContext.current as ViewModelStoreOwner),
     mainViewModel: MainViewModel = hiltViewModel(viewModelStoreOwner = LocalContext.current as ViewModelStoreOwner)
 ) {
-    val lastSelectedSortType by homeViewModel.selectedSortingType.collectAsStateWithLifecycle()
+    val filterState by homeViewModel.filter.filterState.collectAsStateWithLifecycle()
 
     val numberOfProduct: Long by homeViewModel.numberOfProduct.collectAsStateWithLifecycle()
 
@@ -39,7 +39,7 @@ internal fun HomeRoute(
     val subLocation: Location.LocationSub by homeViewModel.selectedSubLocation.collectAsStateWithLifecycle()
 
     val paginationState by homeViewModel.paginationState.collectAsStateWithLifecycle()
-    val stateList: List<FilterButtonState> by homeViewModel.stateList.collectAsStateWithLifecycle()
+    val stateList: List<FilterButtonState> by homeViewModel.filter.buttonStates.collectAsStateWithLifecycle()
 
     val sectionName by
     remember { derivedStateOf { "${mainLocation.getShortLocationString()} ${subLocation.getLocationString()}" } }
@@ -60,11 +60,11 @@ internal fun HomeRoute(
     val onFilterClick: (FilterOption) -> Unit = { option ->
         when (option) {
             ToggleFilterType.FINISHED_PRODUCT -> {
-                homeViewModel.changeFinishedSelected()
+                homeViewModel.filter.changeFinishedSelected()
             }
 
             ToggleFilterType.VERIFIED -> {
-                homeViewModel.changeVerifiedSelected()
+                homeViewModel.filter.changeVerifiedSelected()
             }
 
             is BuildingFilterType -> mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.BuildingType)
@@ -78,7 +78,7 @@ internal fun HomeRoute(
         { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.ListSorting) }
     HomeScreen(
         padding = padding,
-        lastSelectedSortType = lastSelectedSortType,
+        lastSelectedSortType = filterState.sortingType,
         sectionName = sectionName,
         onSearchClick = onSearchClick,
         verifiedProductExist = verifiedProductExist,

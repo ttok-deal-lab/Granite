@@ -12,11 +12,7 @@ import com.estateslug.slug.data.network.search.VerificationStatus
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
 import com.estateslug.slug.home.bottomsheet.location.Location
 import com.estateslug.slug.home.bottomsheet.location.Location.Companion.toRegion
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
-import com.estateslug.slug.home.component.FilterButtonState
-import com.estateslug.slug.productfilter.PriceFilterSpec
 import com.estateslug.slug.productfilter.ProductFilterController
-import com.estateslug.slug.productfilter.ProductFilterState
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,7 +24,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -58,7 +53,8 @@ class HomeViewModel @Inject constructor(
 
     /**
      * 필터·정렬·바텀시트 임시 개수. 첫 조회는 SearchQuery()(district "unkwon"),
-     * 필터·지역을 바꾼 뒤부터는 지역이 들어간 기본 조건 위에 현재 필터를 얹는다
+     * 필터·지역을 바꾼 뒤부터는 지역이 들어간 기본 조건 위에 현재 필터를 얹는다.
+     * 칩·바텀시트는 이 컨트롤러를 직접 읽고 부른다(VM에 위임 함수를 두지 않음)
      */
     val filter = ProductFilterController(
         scope = viewModelScope,
@@ -75,21 +71,6 @@ class HomeViewModel @Inject constructor(
         },
         currentTotalCount = { _numberOfProduct.value },
     )
-
-    // 바텀시트가 아직 VM에서 직접 읽는 값 — 시트가 filter를 받게 되면 지운다(UI 전용 임시 파생)
-    val selectedSortingType: StateFlow<SortingType> = filterField { it.sortingType }
-    val buildingFilterSelectedList: StateFlow<List<BuildingFilterType>> = filterField { it.buildingTypes }
-    val auctionStateFilterSelectedList: StateFlow<List<AuctionStatusFilterType>> =
-        filterField { it.auctionStatuses }
-    val priceRange: StateFlow<Price> = filterField { it.price }
-    val minPrice: StateFlow<Long> = MutableStateFlow(PriceFilterSpec.MIN_PRICE).asStateFlow()
-    val maxPrice: StateFlow<Long> = MutableStateFlow(PriceFilterSpec.MAX_PRICE).asStateFlow()
-
-    val stateList: StateFlow<List<FilterButtonState>> = filter.buttonStates
-
-    // 바텀시트 내 매물 수 표시용
-    val tempProductSize: StateFlow<Long> = filter.tempProductSize
-    val isTempCountLoading: StateFlow<Boolean> = filter.isTempCountLoading
 
     // raw 상태는 서버 진실 그대로 두고(스마트 리프레시 hasSameData 비오염),
     // 관심 오버레이는 방출 시점에 병합한다
@@ -149,20 +130,6 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { paginator.loadInitial() }
     }
 
-    fun changeFinishedSelected() = filter.changeFinishedSelected()
-
-    fun changeAuctionFilterSelectList(list: List<AuctionStatusFilterType>) =
-        filter.changeAuctionFilterSelectList(list)
-
-    fun changeBuildingFilterSelectList(list: List<BuildingFilterType>) =
-        filter.changeBuildingFilterSelectList(list)
-
-    fun changeVerifiedSelected() = filter.changeVerifiedSelected()
-
-    fun changePriceRange(price: Price) = filter.changePriceRange(price)
-
-    fun requestChangeSortingType(type: SortingType) = filter.requestChangeSortingType(type)
-
     //HOME location
     fun requestChangeLocationChanged(
         mainLocation: Location.LocationMain,
@@ -175,23 +142,6 @@ class HomeViewModel @Inject constructor(
         filter.refresh()
     }
     //HOME location
-
-    fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) =
-        filter.updateTempBuildingFilter(tempList)
-
-    fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) =
-        filter.updateTempAuctionFilter(tempList)
-
-    fun updateTempPriceRange(price: Price) = filter.updateTempPriceRange(price)
-
-    fun fetchTempCountFromTotal() = filter.fetchTempCountFromTotal()
-
-    fun clearTempQuery() = filter.clearTempCount()
-
-    private fun <T> filterField(select: (ProductFilterState) -> T): StateFlow<T> =
-        filter.filterState
-            .map(select)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, select(filter.filterState.value))
 }
 
 

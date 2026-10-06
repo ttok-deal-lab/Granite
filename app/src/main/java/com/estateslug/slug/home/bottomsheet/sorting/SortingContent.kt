@@ -20,30 +20,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
-import com.estateslug.slug.home.HomeViewModel
 import com.estateslug.slug.home.bottomsheet.BottomSheetHead
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.blockingClickable
 
-
-@Composable
-fun SortBottomSheetContent(
-    requestHideBottomSheet: () -> Unit
-) {
-    val homeViewModel: HomeViewModel = hiltViewModel()
-    val lastSelected by homeViewModel.selectedSortingType.collectAsStateWithLifecycle()
-    SortingTypeItemList(
-        lastSelected = lastSelected,
-        onClick = { type ->
-            homeViewModel.requestChangeSortingType(type)
-            requestHideBottomSheet()
-        }
-    )
-}
 
 @Composable
 fun SortingTypeItemList(

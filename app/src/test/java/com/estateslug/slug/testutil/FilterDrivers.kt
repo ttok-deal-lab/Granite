@@ -43,39 +43,39 @@ interface FilterDriver {
 }
 
 class HomeFilterDriver(private val viewModel: HomeViewModel) : FilterDriver {
-    override val buttonStates: List<FilterButtonState> get() = viewModel.stateList.value
-    override val tempCount: Long get() = viewModel.tempProductSize.value
-    override val isTempLoading: Boolean get() = viewModel.isTempCountLoading.value
+    override val buttonStates: List<FilterButtonState> get() = viewModel.filter.buttonStates.value
+    override val tempCount: Long get() = viewModel.filter.tempProductSize.value
+    override val isTempLoading: Boolean get() = viewModel.filter.isTempCountLoading.value
     override val numberOfProduct: Long get() = viewModel.numberOfProduct.value
 
-    override fun toggleVerified() = viewModel.changeVerifiedSelected()
-    override fun toggleFinished() = viewModel.changeFinishedSelected()
-    override fun applyBuilding(list: List<BuildingFilterType>) = viewModel.changeBuildingFilterSelectList(list)
-    override fun applyAuction(list: List<AuctionStatusFilterType>) = viewModel.changeAuctionFilterSelectList(list)
-    override fun applyPrice(price: Price) = viewModel.changePriceRange(price)
-    override fun applySort(type: SortingType) = viewModel.requestChangeSortingType(type)
+    override fun toggleVerified() = viewModel.filter.changeVerifiedSelected()
+    override fun toggleFinished() = viewModel.filter.changeFinishedSelected()
+    override fun applyBuilding(list: List<BuildingFilterType>) = viewModel.filter.changeBuildingFilterSelectList(list)
+    override fun applyAuction(list: List<AuctionStatusFilterType>) = viewModel.filter.changeAuctionFilterSelectList(list)
+    override fun applyPrice(price: Price) = viewModel.filter.changePriceRange(price)
+    override fun applySort(type: SortingType) = viewModel.filter.requestChangeSortingType(type)
 
-    override fun previewBuilding(list: List<BuildingFilterType>) = viewModel.updateTempBuildingFilter(list)
-    override fun previewAuction(list: List<AuctionStatusFilterType>) = viewModel.updateTempAuctionFilter(list)
-    override fun previewPrice(price: Price) = viewModel.updateTempPriceRange(price)
-    override fun resetTempToTotal() = viewModel.fetchTempCountFromTotal()
+    override fun previewBuilding(list: List<BuildingFilterType>) = viewModel.filter.updateTempBuildingFilter(list)
+    override fun previewAuction(list: List<AuctionStatusFilterType>) = viewModel.filter.updateTempAuctionFilter(list)
+    override fun previewPrice(price: Price) = viewModel.filter.updateTempPriceRange(price)
+    override fun resetTempToTotal() = viewModel.filter.fetchTempCountFromTotal()
 }
 
 class SearchFilterDriver(private val viewModel: SearchViewModel) : FilterDriver {
-    override val buttonStates: List<FilterButtonState> get() = viewModel.stateList.value
-    override val tempCount: Long get() = viewModel.tempProductSize.value
-    override val isTempLoading: Boolean get() = viewModel.isTempCountLoading.value
+    override val buttonStates: List<FilterButtonState> get() = viewModel.filter.buttonStates.value
+    override val tempCount: Long get() = viewModel.filter.tempProductSize.value
+    override val isTempLoading: Boolean get() = viewModel.filter.isTempCountLoading.value
     override val numberOfProduct: Long get() = viewModel.numberOfProduct.value
 
-    override fun toggleVerified() = viewModel.changeVerifiedSelected()
-    override fun toggleFinished() = viewModel.changeFinishedSelected()
-    override fun applyBuilding(list: List<BuildingFilterType>) = viewModel.changeBuildingFilterSelectList(list)
-    override fun applyAuction(list: List<AuctionStatusFilterType>) = viewModel.changeAuctionFilterSelectList(list)
-    override fun applyPrice(price: Price) = viewModel.changePriceRange(price)
-    override fun applySort(type: SortingType) = viewModel.requestChangeSortingType(type)
+    override fun toggleVerified() = viewModel.filter.changeVerifiedSelected()
+    override fun toggleFinished() = viewModel.filter.changeFinishedSelected()
+    override fun applyBuilding(list: List<BuildingFilterType>) = viewModel.filter.changeBuildingFilterSelectList(list)
+    override fun applyAuction(list: List<AuctionStatusFilterType>) = viewModel.filter.changeAuctionFilterSelectList(list)
+    override fun applyPrice(price: Price) = viewModel.filter.changePriceRange(price)
+    override fun applySort(type: SortingType) = viewModel.filter.requestChangeSortingType(type)
 
-    override fun previewBuilding(list: List<BuildingFilterType>) = viewModel.updateTempBuildingFilter(list)
-    override fun previewAuction(list: List<AuctionStatusFilterType>) = viewModel.updateTempAuctionFilter(list)
-    override fun previewPrice(price: Price) = viewModel.updateTempPriceRange(price)
-    override fun resetTempToTotal() = viewModel.fetchTempCountFromTotal()
+    override fun previewBuilding(list: List<BuildingFilterType>) = viewModel.filter.updateTempBuildingFilter(list)
+    override fun previewAuction(list: List<AuctionStatusFilterType>) = viewModel.filter.updateTempAuctionFilter(list)
+    override fun previewPrice(price: Price) = viewModel.filter.updateTempPriceRange(price)
+    override fun resetTempToTotal() = viewModel.filter.fetchTempCountFromTotal()
 }
