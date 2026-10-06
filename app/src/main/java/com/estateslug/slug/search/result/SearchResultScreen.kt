@@ -17,10 +17,10 @@ import com.estateslug.slug.home.ProductList
 import com.estateslug.slug.home.ProductListSkeleton
 import com.estateslug.slug.productfilter.FilterButtonState
 import com.estateslug.slug.productfilter.FilterOption
+import com.estateslug.slug.productfilter.ProductFilterSheet
 import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.productfilter.ui.ProductFilterBar
 import com.estateslug.slug.search.SearchViewModel
-import com.estateslug.slug.search.bottomsheet.SearchBottomSheetType
 import com.estateslug.slug.ui.component.ProductListEmpty
 import com.estateslug.slug.ui.component.ProductListError
 import com.estateslug.slug.ui.theme.SlugTheme
@@ -30,7 +30,7 @@ import com.estateslug.slug.util.CursorPaginationState
 fun SearchResultRoute(
     viewModel: SearchViewModel = hiltViewModel(),
     onItemClick: (String) -> Unit,
-    onShowBottomSheet: (SearchBottomSheetType) -> Unit,
+    onShowBottomSheet: (ProductFilterSheet) -> Unit,
 ) {
     val numberOfProduct by viewModel.numberOfProduct.collectAsStateWithLifecycle()
     val stateList by viewModel.filter.buttonStates.collectAsStateWithLifecycle()
@@ -50,12 +50,12 @@ fun SearchResultRoute(
         onFilterClick = { filterOption ->
             viewModel.filter.onFilterOptionClick(
                 option = filterOption,
-                openBuildingTypeSheet = { onShowBottomSheet(SearchBottomSheetType.BuildingType) },
-                openAuctionStateSheet = { onShowBottomSheet(SearchBottomSheetType.AuctionState) },
-                openPriceRangeSheet = { onShowBottomSheet(SearchBottomSheetType.PriceRange) },
+                openBuildingTypeSheet = { onShowBottomSheet(ProductFilterSheet.BuildingType) },
+                openAuctionStateSheet = { onShowBottomSheet(ProductFilterSheet.AuctionState) },
+                openPriceRangeSheet = { onShowBottomSheet(ProductFilterSheet.PriceRange) },
             )
         },
-        onSortingClick = { onShowBottomSheet(SearchBottomSheetType.ListSorting) }
+        onSortingClick = { onShowBottomSheet(ProductFilterSheet.Sorting) }
     )
 }
 

@@ -48,8 +48,8 @@ import com.estateslug.slug.detail.navigation.RouteDetail
 import com.estateslug.slug.detail.navigation.detailNavGraph
 import com.estateslug.slug.detail.navigation.rememberProductPaneState
 import com.estateslug.slug.main.rememberInnerCameraSafePadding
+import com.estateslug.slug.productfilter.ProductFilterSheet
 import com.estateslug.slug.search.bottomsheet.SearchBottomSheetContent
-import com.estateslug.slug.search.bottomsheet.SearchBottomSheetType
 import com.estateslug.slug.search.component.SearchTopBar
 import com.estateslug.slug.search.navigation.RouteSearchBridge
 import com.estateslug.slug.search.navigation.RouteSearchResult
@@ -119,8 +119,8 @@ class SearchActivity : ComponentActivity() {
 
                 var isBottomSheetShowing by remember { mutableStateOf(false) }
                 var bottomSheetType by remember {
-                    mutableStateOf<SearchBottomSheetType>(
-                        SearchBottomSheetType.ListSorting
+                    mutableStateOf<ProductFilterSheet>(
+                        ProductFilterSheet.Sorting
                     )
                 }
                 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

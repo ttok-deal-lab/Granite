@@ -17,6 +17,7 @@ import com.estateslug.slug.main.MainBottomSheetType.HomeBottomSheetType
 import com.estateslug.slug.main.MainViewModel
 import com.estateslug.slug.productfilter.FilterButtonState
 import com.estateslug.slug.productfilter.FilterOption
+import com.estateslug.slug.productfilter.ProductFilterSheet
 import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.util.startSearchActivity
 
@@ -56,13 +57,13 @@ internal fun HomeRoute(
     val onFilterClick: (FilterOption) -> Unit = { option ->
         homeViewModel.filter.onFilterOptionClick(
             option = option,
-            openBuildingTypeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.BuildingType) },
-            openAuctionStateSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.AuctionState) },
-            openPriceRangeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.PriceRange) },
+            openBuildingTypeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.BuildingType)) },
+            openAuctionStateSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.AuctionState)) },
+            openPriceRangeSheet = { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.PriceRange)) },
         )
     }
     val onSortingClick: () -> Unit =
-        { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.ListSorting) }
+        { mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(ProductFilterSheet.Sorting)) }
     HomeScreen(
         padding = padding,
         lastSelectedSortType = filterState.sortingType,

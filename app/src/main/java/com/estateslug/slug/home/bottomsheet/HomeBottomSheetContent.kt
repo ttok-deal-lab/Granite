@@ -7,6 +7,7 @@ import com.estateslug.slug.home.bottomsheet.location.LocationSelectorContent
 import com.estateslug.slug.main.MainBottomSheetType.HomeBottomSheetType
 import com.estateslug.slug.productfilter.ProductAuctionStateSheet
 import com.estateslug.slug.productfilter.ProductBuildingTypeSheet
+import com.estateslug.slug.productfilter.ProductFilterSheet
 import com.estateslug.slug.productfilter.ProductPriceRangeSheet
 import com.estateslug.slug.productfilter.ProductSortingSheet
 import com.estateslug.slug.util.formatProductCount
@@ -31,34 +32,36 @@ fun HomeBottomSheetContent(
             LocationSelectorContent(requestHideBottomSheet = requestHideBottomSheet)
         }
 
-        HomeBottomSheetType.ListSorting -> {
-            ProductSortingSheet(
-                actions = homeViewModel.filter,
-                requestHideBottomSheet = requestHideBottomSheet,
-            )
-        }
+        is HomeBottomSheetType.Filter -> when (bottomSheetType.sheet) {
+            ProductFilterSheet.Sorting -> {
+                ProductSortingSheet(
+                    actions = homeViewModel.filter,
+                    requestHideBottomSheet = requestHideBottomSheet,
+                )
+            }
 
-        HomeBottomSheetType.BuildingType -> {
-            ProductBuildingTypeSheet(
-                actions = homeViewModel.filter,
-                requestHideBottomSheet = requestHideBottomSheet,
-                buttonCountText = ::formatProductCount,
-            )
-        }
+            ProductFilterSheet.BuildingType -> {
+                ProductBuildingTypeSheet(
+                    actions = homeViewModel.filter,
+                    requestHideBottomSheet = requestHideBottomSheet,
+                    buttonCountText = ::formatProductCount,
+                )
+            }
 
-        HomeBottomSheetType.AuctionState -> {
-            ProductAuctionStateSheet(
-                actions = homeViewModel.filter,
-                requestHideBottomSheet = requestHideBottomSheet,
-                buttonCountText = ::formatProductCount,
-            )
-        }
+            ProductFilterSheet.AuctionState -> {
+                ProductAuctionStateSheet(
+                    actions = homeViewModel.filter,
+                    requestHideBottomSheet = requestHideBottomSheet,
+                    buttonCountText = ::formatProductCount,
+                )
+            }
 
-        HomeBottomSheetType.PriceRange -> {
-            ProductPriceRangeSheet(
-                actions = homeViewModel.filter,
-                requestHideBottomSheet = requestHideBottomSheet,
-            )
+            ProductFilterSheet.PriceRange -> {
+                ProductPriceRangeSheet(
+                    actions = homeViewModel.filter,
+                    requestHideBottomSheet = requestHideBottomSheet,
+                )
+            }
         }
     }
 }

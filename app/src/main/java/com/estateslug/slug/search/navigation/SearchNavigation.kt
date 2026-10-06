@@ -3,8 +3,8 @@ package com.estateslug.slug.search.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.estateslug.slug.productfilter.ProductFilterSheet
 import com.estateslug.slug.search.SearchViewModel
-import com.estateslug.slug.search.bottomsheet.SearchBottomSheetType
 import com.estateslug.slug.search.bridge.SearchBridgeRoute
 import com.estateslug.slug.search.result.SearchResultRoute
 import kotlinx.serialization.Serializable
@@ -19,7 +19,7 @@ fun NavGraphBuilder.searchNavGraph(
     searchViewModel: SearchViewModel,
     navController: NavHostController,
     onItemClick: (String) -> Unit,
-    onShowBottomSheet: (SearchBottomSheetType) -> Unit,
+    onShowBottomSheet: (ProductFilterSheet) -> Unit,
 ) {
     composable<RouteSearchBridge> {
         SearchBridgeRoute(
