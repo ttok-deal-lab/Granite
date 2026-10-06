@@ -9,14 +9,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.estateslug.slug.home.FilterOption
 import com.estateslug.slug.home.HomeScreen
 import com.estateslug.slug.home.HomeViewModel
 import com.estateslug.slug.home.ProductItemUiModel
 import com.estateslug.slug.home.bottomsheet.location.Location
-import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.main.MainBottomSheetType.HomeBottomSheetType
 import com.estateslug.slug.main.MainViewModel
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.FilterOption
 import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.util.startSearchActivity
 

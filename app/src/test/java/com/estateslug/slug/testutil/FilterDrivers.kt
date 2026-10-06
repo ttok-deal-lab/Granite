@@ -1,11 +1,11 @@
 package com.estateslug.slug.testutil
 
-import com.estateslug.slug.home.AuctionStatusFilterType
-import com.estateslug.slug.home.BuildingFilterType
 import com.estateslug.slug.home.HomeViewModel
-import com.estateslug.slug.home.Price
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
-import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.AuctionStatusFilterType
+import com.estateslug.slug.productfilter.BuildingFilterType
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.Price
+import com.estateslug.slug.productfilter.SortingType
 import com.estateslug.slug.search.SearchViewModel
 
 /**

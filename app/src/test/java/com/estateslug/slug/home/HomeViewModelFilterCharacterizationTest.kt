@@ -7,8 +7,12 @@ import com.estateslug.slug.data.network.search.Sort
 import com.estateslug.slug.data.network.user.RemoteUserDataRepository
 import com.estateslug.slug.data.network.user.UserPrivateService
 import com.estateslug.slug.home.bottomsheet.location.Location
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
-import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.AuctionStatusFilterType
+import com.estateslug.slug.productfilter.BuildingFilterType
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.Price
+import com.estateslug.slug.productfilter.SortingType
+import com.estateslug.slug.productfilter.ToggleFilterType
 import com.estateslug.slug.testutil.FakePreferencesDataStore
 import com.estateslug.slug.testutil.FilterDriver
 import com.estateslug.slug.testutil.HomeFilterDriver

@@ -26,7 +26,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
 import com.estateslug.slug.home.component.FilterButton
-import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.AuctionStatusFilterType
+import com.estateslug.slug.productfilter.BuildingFilterType
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.FilterOption
+import com.estateslug.slug.productfilter.Price
+import com.estateslug.slug.productfilter.ToggleFilterType
 import com.estateslug.slug.ui.component.image.ImageProcessor
 import com.estateslug.slug.ui.component.image.ImageResource
 import com.estateslug.slug.ui.component.skeleton.shimmerEffect

@@ -3,14 +3,8 @@ package com.estateslug.slug.productfilter
 import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.data.network.search.SoldOutStatus
 import com.estateslug.slug.data.network.search.VerificationStatus
-import com.estateslug.slug.home.AuctionStatusFilterType
-import com.estateslug.slug.home.AuctionStatusFilterType.Companion.toAuctionFailCount
-import com.estateslug.slug.home.BuildingFilterType
-import com.estateslug.slug.home.BuildingFilterType.Companion.toBuildType
-import com.estateslug.slug.home.Price
-import com.estateslug.slug.home.ToggleFilterType
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
-import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.AuctionStatusFilterType.Companion.toAuctionFailCount
+import com.estateslug.slug.productfilter.BuildingFilterType.Companion.toBuildType
 
 /** 확정된 필터·정렬. 지역(홈)·키워드(검색)는 넣지 않고 applyTo의 base로 받는다 */
 data class ProductFilterState(

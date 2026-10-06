@@ -12,12 +12,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
-import com.estateslug.slug.home.FilterOption
 import com.estateslug.slug.home.HomeFilterBar
 import com.estateslug.slug.home.ProductItemUiModel
 import com.estateslug.slug.home.ProductList
 import com.estateslug.slug.home.ProductListSkeleton
-import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.FilterOption
 import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.search.SearchViewModel
 import com.estateslug.slug.search.bottomsheet.SearchBottomSheetType

@@ -1,6 +1,5 @@
 package com.estateslug.slug.productfilter
 
-import com.estateslug.slug.home.Price
 import com.estateslug.slug.productfilter.PriceFilterSpec.MAX_PRICE
 import com.estateslug.slug.productfilter.PriceFilterSpec.MIN_PRICE
 import org.junit.Assert.assertEquals

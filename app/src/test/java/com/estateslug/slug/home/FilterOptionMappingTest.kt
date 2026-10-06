@@ -3,9 +3,11 @@ package com.estateslug.slug.home
 import com.estateslug.slug.data.network.search.AuctionFailCount
 import com.estateslug.slug.data.network.search.BuildType
 import com.estateslug.slug.data.network.search.Sort
-import com.estateslug.slug.home.AuctionStatusFilterType.Companion.toAuctionFailCount
-import com.estateslug.slug.home.BuildingFilterType.Companion.toBuildType
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
+import com.estateslug.slug.productfilter.AuctionStatusFilterType
+import com.estateslug.slug.productfilter.AuctionStatusFilterType.Companion.toAuctionFailCount
+import com.estateslug.slug.productfilter.BuildingFilterType
+import com.estateslug.slug.productfilter.BuildingFilterType.Companion.toBuildType
+import com.estateslug.slug.productfilter.SortingType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

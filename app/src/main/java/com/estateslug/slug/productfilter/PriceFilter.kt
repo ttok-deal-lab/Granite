@@ -1,6 +1,5 @@
 package com.estateslug.slug.productfilter
 
-import com.estateslug.slug.home.Price
 
 /** 홈·검색 공통 가격 필터 범위. 값이 바뀌지 않으므로 StateFlow가 아니라 상수 */
 object PriceFilterSpec {

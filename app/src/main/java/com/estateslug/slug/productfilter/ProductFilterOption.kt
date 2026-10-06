@@ -1,4 +1,4 @@
-package com.estateslug.slug.home
+package com.estateslug.slug.productfilter
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable

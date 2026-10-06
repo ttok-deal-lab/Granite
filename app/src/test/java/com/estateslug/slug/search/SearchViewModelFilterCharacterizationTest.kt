@@ -3,9 +3,9 @@ package com.estateslug.slug.search
 import androidx.lifecycle.SavedStateHandle
 import com.estateslug.slug.data.network.search.Region
 import com.estateslug.slug.data.network.search.Sort
-import com.estateslug.slug.home.AuctionStatusFilterType
 import com.estateslug.slug.home.assertFilterScenarios
 import com.estateslug.slug.home.expectedCall
+import com.estateslug.slug.productfilter.AuctionStatusFilterType
 import com.estateslug.slug.testutil.FakeRecentSearchRepository
 import com.estateslug.slug.testutil.MainDispatcherRule
 import com.estateslug.slug.testutil.RecordingSearchService

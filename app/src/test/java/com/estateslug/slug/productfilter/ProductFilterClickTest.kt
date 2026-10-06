@@ -1,11 +1,5 @@
 package com.estateslug.slug.productfilter
 
-import com.estateslug.slug.home.AuctionStatusFilterType
-import com.estateslug.slug.home.BuildingFilterType
-import com.estateslug.slug.home.FilterOption
-import com.estateslug.slug.home.Price
-import com.estateslug.slug.home.ToggleFilterType
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals

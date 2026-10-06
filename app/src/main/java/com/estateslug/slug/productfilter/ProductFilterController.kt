@@ -1,11 +1,6 @@
 package com.estateslug.slug.productfilter
 
 import com.estateslug.slug.data.network.search.SearchQuery
-import com.estateslug.slug.home.AuctionStatusFilterType
-import com.estateslug.slug.home.BuildingFilterType
-import com.estateslug.slug.home.Price
-import com.estateslug.slug.home.bottomsheet.sorting.SortingType
-import com.estateslug.slug.home.component.FilterButtonState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -1,4 +1,4 @@
-package com.estateslug.slug.home.bottomsheet.sorting
+package com.estateslug.slug.productfilter
 
 import androidx.annotation.StringRes
 import com.estateslug.slug.R
