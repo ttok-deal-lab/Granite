@@ -9,16 +9,18 @@ import com.estateslug.slug.data.network.search.RemoteSearchRepository
 import com.estateslug.slug.data.network.search.SoldOutStatus
 import com.estateslug.slug.data.network.search.Sort
 import com.estateslug.slug.data.network.search.VerificationStatus
-import com.estateslug.slug.home.AuctionStatusFilterType.Companion.toAuctionFailCount
-import com.estateslug.slug.home.BuildingFilterType.Companion.toBuildType
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
 import com.estateslug.slug.home.bottomsheet.location.Location
 import com.estateslug.slug.home.bottomsheet.location.Location.Companion.toRegion
 import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState
 import com.estateslug.slug.productfilter.PriceFilterSpec
-import com.estateslug.slug.productfilter.isPriceChipSelected
-import com.estateslug.slug.productfilter.toQueryBounds
+import com.estateslug.slug.productfilter.ProductFilterState
+import com.estateslug.slug.productfilter.applyTo
+import com.estateslug.slug.productfilter.toButtonStates
+import com.estateslug.slug.productfilter.withTempAuctionStatuses
+import com.estateslug.slug.productfilter.withTempBuildingTypes
+import com.estateslug.slug.productfilter.withTempPrice
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -157,81 +159,32 @@ class HomeViewModel @Inject constructor(
     //HOME location
 
 
-    private fun updateFilterState() {// TODO 정리하기
-        val buildingList = buildingFilterSelectedList.value
-        val isBuildingListNotEmpty = !buildingList.isEmpty()
+    /** 흩어진 필터 필드를 공통 상태로 묶는다 — 칩·쿼리 조립은 ProductFilterState에 맡긴다 */
+    private fun currentState(): ProductFilterState = ProductFilterState(
+        isVerifiedSelected = isVerifiedFilterSelected,
+        buildingTypes = buildingFilterSelectedList.value,
+        auctionStatuses = auctionStateFilterSelectedList.value,
+        price = priceRange.value,
+        isFinishedSelected = isFinishedProductFilterSelected,
+        sortingType = selectedSortingType.value,
+    )
 
-        val auctionStateList = auctionStateFilterSelectedList.value
-        val isAuctionStateListNotEmpty = !auctionStateList.isEmpty()
-
-        val priceRange = _priceRange.value
-        val isRangeSelected = priceRange.isPriceChipSelected()
-
-        _stateList.update {
-            listOf(
-                FilterButtonState(
-                    isFilterSelected = isVerifiedFilterSelected,
-                    filterOption = ToggleFilterType.VERIFIED,
-                ),
-                FilterButtonState(
-                    isFilterSelected = isBuildingListNotEmpty,
-                    filterOptions = if (isBuildingListNotEmpty) buildingList else listOf(
-                        BuildingFilterType.APARTMENT
-                    ),
-                ),
-                FilterButtonState(
-                    isFilterSelected = isAuctionStateListNotEmpty,
-                    filterOptions = if (isAuctionStateListNotEmpty) auctionStateList else listOf(
-                        AuctionStatusFilterType.NEW
-                    ),
-                ),
-                FilterButtonState(
-                    isFilterSelected = isRangeSelected,
-                    filterOption = _priceRange.value,
-                ),
-                FilterButtonState(
-                    isFilterSelected = isFinishedProductFilterSelected,
-                    filterOption = ToggleFilterType.FINISHED_PRODUCT,
-                ),
-            )
-        }
+    private fun updateFilterState() {
+        _stateList.value = currentState().toButtonStates()
     }
 
     private fun refreshPagingByCurrentFilters() {
         _queryState.value = buildQueryFromCurrentStates()
     }
 
-    private fun buildQueryFromCurrentStates(): SearchQuery {
-        val verificationStatus =
-            if (isVerifiedFilterSelected) VerificationStatus.VERIFIED else VerificationStatus.ALL
-
-        val buildType =
-            buildingFilterSelectedList.value.toBuildType()
-
-        val auctionFailCount = auctionStateFilterSelectedList.value.toAuctionFailCount()
-
-        val (minPrice, maxPrice) = priceRange.value.toQueryBounds()
-
-        val sort = selectedSortingType.value.toSort()
-        val soldOutStatus = if (isFinishedProductFilterSelected) SoldOutStatus.SOLD_OUT else SoldOutStatus.ALL
-
-        // 지역 예시 (네 Location enum에 맞춰서 변환 함수 만들면 됨)
-        val region = selectedMainLocation.value.toRegion()
-        val district: String = selectedSubLocation.value.toDistrict()
-
-        return SearchQuery(
-            keyword = "unknown",//TODO : 검색에서는 처리 되어야함!
-            region = region,
-            district = district,
-            buildType = buildType,
-            auctionFailCount = auctionFailCount,
-            verificationStatus = verificationStatus,
-            soldOutStatus = soldOutStatus,
-            minimumPrice = minPrice,
-            maximumPrice = maxPrice,
-            sort = sort
+    private fun buildQueryFromCurrentStates(): SearchQuery =
+        currentState().applyTo(
+            SearchQuery(
+                keyword = "unknown",//TODO : 검색에서는 처리 되어야함!
+                region = selectedMainLocation.value.toRegion(),
+                district = selectedSubLocation.value.toDistrict(),
+            )
         )
-    }
 
     fun changeFinishedSelected() {
         isFinishedProductFilterSelected = !isFinishedProductFilterSelected
@@ -288,16 +241,15 @@ class HomeViewModel @Inject constructor(
     //HOME location
 
     fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) {
-        fetchTempCount(_queryState.value.copy(buildType = tempList.toBuildType()))
+        fetchTempCount(_queryState.value.withTempBuildingTypes(tempList))
     }
 
     fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) {
-        fetchTempCount(_queryState.value.copy(auctionFailCount = tempList.toAuctionFailCount()))
+        fetchTempCount(_queryState.value.withTempAuctionStatuses(tempList))
     }
 
     fun updateTempPriceRange(price: Price) {
-        val (min, max) = price.toQueryBounds()
-        fetchTempCount(_queryState.value.copy(minimumPrice = min, maximumPrice = max))
+        fetchTempCount(_queryState.value.withTempPrice(price))
     }
 
     private fun fetchTempCount(query: SearchQuery) {
