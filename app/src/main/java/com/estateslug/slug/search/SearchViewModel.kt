@@ -19,6 +19,9 @@ import com.estateslug.slug.home.SearchQuery
 import com.estateslug.slug.home.ToggleFilterType
 import com.estateslug.slug.home.bottomsheet.sorting.SortingType
 import com.estateslug.slug.home.component.FilterButtonState
+import com.estateslug.slug.productfilter.PriceFilterSpec
+import com.estateslug.slug.productfilter.isPriceChipSelected
+import com.estateslug.slug.productfilter.toQueryBounds
 import com.estateslug.slug.search.navigation.RouteSearchResult
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
@@ -87,16 +90,13 @@ class SearchViewModel @Inject constructor(
         MutableStateFlow(listOf())
     val auctionStateFilterSelectedList get() = _auctionStateFilterSelectedList.asStateFlow()
 
-    private val MIN_PRICE = 0L
-    private val MAX_PRICE = 200_000_000L
-
-    private val _minPrice: MutableStateFlow<Long> = MutableStateFlow(MIN_PRICE)
+    private val _minPrice: MutableStateFlow<Long> = MutableStateFlow(PriceFilterSpec.MIN_PRICE)
     val minPrice get() = _minPrice.asStateFlow()
-    private val _maxPrice: MutableStateFlow<Long> = MutableStateFlow(MAX_PRICE)
+    private val _maxPrice: MutableStateFlow<Long> = MutableStateFlow(PriceFilterSpec.MAX_PRICE)
     val maxPrice get() = _maxPrice.asStateFlow()
 
     private val _priceRange: MutableStateFlow<Price> =
-        MutableStateFlow(Price.Range(MIN_PRICE, MAX_PRICE))
+        MutableStateFlow(Price.Range(PriceFilterSpec.MIN_PRICE, PriceFilterSpec.MAX_PRICE))
     val priceRange get() = _priceRange.asStateFlow()
 
     private var isFinishedProductFilterSelected = false
@@ -280,8 +280,7 @@ class SearchViewModel @Inject constructor(
         val isAuctionStateListNotEmpty = auctionStateList.isNotEmpty()
 
         val priceRange = _priceRange.value
-        val isRangeSelected =
-            if (priceRange is Price.Range) priceRange.start != minPrice.value && priceRange.end != maxPrice.value else true
+        val isRangeSelected = priceRange.isPriceChipSelected()
 
         _stateList.update {
             listOf(
@@ -324,17 +323,7 @@ class SearchViewModel @Inject constructor(
         val buildType = buildingFilterSelectedList.value.toBuildType()
         val auctionFailCount = auctionStateFilterSelectedList.value.toAuctionFailCount()
 
-        val (minPrice, maxPrice) = when (val pr = priceRange.value) {
-            is Price.Range -> {
-                if (pr.start == MIN_PRICE && pr.end == MAX_PRICE)
-                    -1L to -1L
-                else
-                    pr.start to pr.end
-            }
-
-            is Price.Above -> pr.value to -1L
-            is Price.Below -> -1L to pr.value
-        }
+        val (minPrice, maxPrice) = priceRange.value.toQueryBounds()
 
         val sort = selectedSortingType.value.toSort()
         val soldOutStatus = if (isFinishedProductFilterSelected) SoldOutStatus.SOLD_OUT else SoldOutStatus.ALL
@@ -370,15 +359,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun updateTempPriceRange(price: Price) {
-        val (min, max) = when (price) {
-            is Price.Range -> {
-                if (price.start == MIN_PRICE && price.end == MAX_PRICE) -1L to -1L
-                else price.start to price.end
-            }
-
-            is Price.Above -> price.value to -1L
-            is Price.Below -> -1L to price.value
-        }
+        val (min, max) = price.toQueryBounds()
         fetchTempCount(_queryState.value.copy(minimumPrice = min, maximumPrice = max))
     }
 

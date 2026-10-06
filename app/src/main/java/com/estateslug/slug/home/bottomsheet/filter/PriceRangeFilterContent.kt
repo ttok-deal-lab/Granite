@@ -34,6 +34,9 @@ import com.estateslug.slug.home.HomeViewModel
 import com.estateslug.slug.home.Price
 import com.estateslug.slug.home.bottomsheet.BottomSheetHead
 import com.estateslug.slug.home.component.SlugRangeSlider
+import com.estateslug.slug.productfilter.PriceFilterSpec
+import com.estateslug.slug.productfilter.isWholeRange
+import com.estateslug.slug.productfilter.priceFromSliderValues
 import com.estateslug.slug.ui.component.button.basic.BasicButton
 import com.estateslug.slug.ui.component.button.basic.BasicButtonSizeType
 import com.estateslug.slug.ui.component.button.basic.BasicButtonStyle
@@ -57,16 +60,7 @@ fun PriceRangeFilterContent(
     LaunchedEffect(Unit) { homeViewModel.fetchTempCountFromTotal() }
 
     fun onRangeChanged(value: Pair<Long, Long>) {
-        val result = when {
-            value.first == minValue && value.second != maxValue ->
-                Price.Below(value.second)
-
-            value.second == maxValue && value.first != minValue ->
-                Price.Above(value.first)
-
-            else ->
-                Price.Range(value.first, value.second)
-        }
+        val result = priceFromSliderValues(value, minValue, maxValue)
         price = result
         homeViewModel.updateTempPriceRange(result)
     }
@@ -103,17 +97,9 @@ fun <T : Price> PriceRangeFilter(
     val startString = "${numberToCurrency(minValue)}"//TODO i18n
     val buttonText = "${formatProductCount(valueOfItem)}개 매물보기"
 
-    val rangeString = when {
-        price is Price.Range -> {
-            if (price.start == minValue && price.end == maxValue)
-                stringResource(R.string.filter_price_all)
-            else
-                price.getDisplayText()
-        }
-
-        else ->
-            price.getDisplayText()
-    }
+    val rangeString =
+        if (price.isWholeRange(minValue, maxValue)) stringResource(R.string.filter_price_all)
+        else price.getDisplayText()
 
 
     fun percentageToValue(percentage: (Pair<Float, Float>)): Unit {
@@ -155,7 +141,7 @@ fun <T : Price> PriceRangeFilter(
         Spacer(modifier = elementDefaultModifier.height(12.dp))
         SlugRangeSlider(
             modifier = elementDefaultModifier,
-            segments = 39,//TODO : segment 처리 어떻게 할까?
+            segments = PriceFilterSpec.SLIDER_SEGMENTS,
             startValue = startValue,
             endValue = endValue,
             onRangeChanged = ::percentageToValue,
@@ -224,17 +210,7 @@ fun PreviewPriceRangeFilter() {
 
     //preview만을 위한 것 price는 viewmodel에서 관리해줌.
     fun onRangeChanged(value: Pair<Long, Long>) {
-        val result = when {
-            value.first == minValue && value.second != maxValue ->
-                Price.Below(value.second)
-
-            value.second == maxValue && value.first != minValue ->
-                Price.Above(value.first)
-
-            else ->
-                Price.Range(value.first, value.second)
-        }
-        price = result
+        price = priceFromSliderValues(value, minValue, maxValue)
     }
 
     SlugTheme {

@@ -17,6 +17,7 @@ import com.estateslug.slug.home.Price
 import com.estateslug.slug.home.bottomsheet.filter.FilterContent
 import com.estateslug.slug.home.bottomsheet.filter.PriceRangeFilter
 import com.estateslug.slug.home.bottomsheet.sorting.SortingTypeItemList
+import com.estateslug.slug.productfilter.priceFromSliderValues
 import com.estateslug.slug.search.SearchViewModel
 import kotlinx.coroutines.launch
 
@@ -99,16 +100,7 @@ fun SearchBottomSheetContent(
             LaunchedEffect(Unit) { searchViewModel.fetchTempCountFromTotal() }
 
             fun onRangeChanged(value: Pair<Long, Long>) {
-                val result = when {
-                    value.first == minValue && value.second != maxValue ->
-                        Price.Below(value.second)
-
-                    value.second == maxValue && value.first != minValue ->
-                        Price.Above(value.first)
-
-                    else ->
-                        Price.Range(value.first, value.second)
-                }
+                val result = priceFromSliderValues(value, minValue, maxValue)
                 price = result
                 searchViewModel.updateTempPriceRange(result)
             }
