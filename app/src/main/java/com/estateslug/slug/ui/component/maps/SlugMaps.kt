@@ -1,8 +1,12 @@
 package com.estateslug.slug.ui.component.maps
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -18,6 +22,8 @@ import com.kakao.vectormap.label.LabelOptions
 import com.kakao.vectormap.label.LabelStyle
 import com.kakao.vectormap.label.LabelStyles
 import com.estateslug.slug.R
+import com.estateslug.slug.ui.theme.SlugTheme
+import com.estateslug.slug.ui.theme.SlugTypographyStyle
 
 @Composable
 fun SlugMap(
@@ -25,7 +31,26 @@ fun SlugMap(
     latitude: Double,
     longitude: Double,
 ) {
+    if (!KakaoMapInitializer.isReady) {
+        MapUnavailable(modifier = modifier)
+        return
+    }
     KakaoMap(modifier = modifier, latitude = latitude,longitude = longitude)
+}
+
+// 지도 SDK 초기화에 실패한 설치(네이티브 라이브러리 누락)에서 지도 자리에 대신 그린다
+@Composable
+private fun MapUnavailable(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.background(SlugTheme.colors.surfaceInset),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "지도를 불러올 수 없어요.",
+            style = SlugTypographyStyle.BodySmallMedium,
+            color = SlugTheme.colors.neutralSubtler
+        )
+    }
 }
 @Composable
 private fun KakaoMap(

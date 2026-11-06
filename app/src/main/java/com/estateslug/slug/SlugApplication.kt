@@ -6,13 +6,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import com.kakao.sdk.common.KakaoSdk
-import com.kakao.vectormap.KakaoMapSdk
 import com.estateslug.slug.data.favorite.FavoriteStateStore
 import com.estateslug.slug.data.local.user.LocalUserDataRepository
 import com.estateslug.slug.data.network.AuthEventBus
 import com.estateslug.slug.firebase.CrashlyticsUser
 import com.estateslug.slug.login.LogInActivity
 import com.estateslug.slug.permission.PermissionRequestActivity
+import com.estateslug.slug.ui.component.maps.KakaoMapInitializer
 import com.estateslug.slug.ui.theme.ThemeModeManager
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -47,8 +47,8 @@ class SlugApplication : Application() {
         super.onCreate()
         //Kakao login init
         KakaoSdk.init(this, BuildConfig.KAKAO_APP_KEY)
-        //Kakao maps init
-        KakaoMapSdk.init(this, BuildConfig.KAKAO_APP_KEY)
+        //Kakao maps init — 실패해도 앱은 켜고 지도만 끈다
+        KakaoMapInitializer.init(this, BuildConfig.KAKAO_APP_KEY)
 
         registerActivityLifecycleCallbacks(activityCallbacks)
         observeSessionExpired()
