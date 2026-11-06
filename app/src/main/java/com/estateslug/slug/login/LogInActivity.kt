@@ -26,8 +26,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.activity.enableEdgeToEdge
-import com.google.firebase.crashlytics.crashlytics
-import com.google.firebase.Firebase
 import com.estateslug.slug.firebase.SlugFirebaseMessagingService
 import com.estateslug.slug.login.sns.SocialLoginType
 import com.estateslug.slug.login.sns.google.DisabledSignInPromptsException
@@ -180,11 +178,7 @@ class LogInActivity : ComponentActivity() {
     private val socialLoginResultCallback = object : SocialLoginResultCallback {
         override fun onSuccess(token: String, email: String, type: SocialLoginType) {
             SlugFirebaseMessagingService().registerFcmToken()
-            if (email.isNotEmpty()) {
-                Firebase.crashlytics.setUserId(email)
-            } else {
-//                Logger.fe(Throwable(type.name + " email is Empty"))//TODO : Logger 구현
-            }
+            // Crashlytics 사용자 ID는 서버 인증 뒤 사용자 번호로 넣는다(LoginViewModel) — 이메일은 보내지 않는다
             requestUserAuth(snsAccessToken = token, type = type)
         }
 

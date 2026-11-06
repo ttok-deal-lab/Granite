@@ -10,6 +10,7 @@ import com.kakao.vectormap.KakaoMapSdk
 import com.estateslug.slug.data.favorite.FavoriteStateStore
 import com.estateslug.slug.data.local.user.LocalUserDataRepository
 import com.estateslug.slug.data.network.AuthEventBus
+import com.estateslug.slug.firebase.CrashlyticsUser
 import com.estateslug.slug.login.LogInActivity
 import com.estateslug.slug.permission.PermissionRequestActivity
 import com.estateslug.slug.ui.theme.ThemeModeManager
@@ -89,6 +90,7 @@ class SlugApplication : Application() {
             localUserDataRepository.removeAllData()
         }
         favoriteStateStore.clear() // 세션 경계 — 다음 계정 관심 오버레이 오염 방지
+        CrashlyticsUser.clear()
 
         val activity = currentActivityRef.get()
         Toast.makeText(
