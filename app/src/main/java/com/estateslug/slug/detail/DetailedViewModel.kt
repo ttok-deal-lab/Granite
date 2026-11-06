@@ -251,9 +251,10 @@ private fun CourtSaleDetail.toCourtInfoUiModel(): CourtInfoUiModel =
         courtTeam = courtTeam,
         courtAddress = court?.address ?: "",
         saleDate = salesDateTime.extractDateFromDateAndTime(),
-        bidTime = salesDetails.first().timeStamp.extractTimeHHmm(),
-        // index 0이 항상 최신 회차 — 개찰 시각은 최신 회차 기준으로 표시
-        openingTime = salesDetails.first().bidOpeningTimeStamp.extractTimeHHmm(),
+        // index 0이 항상 최신 회차 — 입찰·개찰 시각은 최신 회차 기준으로 표시.
+        // 회차가 아직 없으면(빈 목록) first()가 NoSuchElementException이라 빈 칸으로 둔다
+        bidTime = salesDetails.firstOrNull()?.timeStamp.orEmpty().extractTimeHHmm(),
+        openingTime = salesDetails.firstOrNull()?.bidOpeningTimeStamp.orEmpty().extractTimeHHmm(),
         lat = court?.latitude ?: 0.0,
         lng = court?.longitude ?: 0.0,
     )

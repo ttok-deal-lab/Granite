@@ -95,7 +95,8 @@ private fun RecentAuctionPrice(
     //TODO : i18n
     val displayLowestPrice = numberToCurrency(lowestPrice)
     val displayPriceDiff = numberToCurrency(priceDiff)
-    val displayAppraisalPrice = numberToCurrency(appraisalPrice)
+    // 감정가를 모르면(0) "0원" 대신 "-" — 감정가대비 비율도 "-"로 나온다
+    val displayAppraisalPrice = if (appraisalPrice > 0) numberToCurrency(appraisalPrice) else "-"
     val displayRecentDealPrice =
         if (recentDeal.isNone) stringResource(R.string.detail_recent_deal_none)
         else numberToCurrency(recentDeal.price)
