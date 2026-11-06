@@ -56,7 +56,10 @@ android {
 
     buildTypes {
         debug {
-            resValue("string", "app_name", "민달팽이_DEV")
+            // 개발 앱은 Firebase에 slug-granite-dev로 따로 등록(같은 프로젝트) — Crashlytics·테스트 배포가 스토어 앱과 섞이지 않고, 한 기기에 같이 설치된다.
+            // 카카오·네이버·구글 콘솔에도 이 패키지가 등록돼 있어야 로그인·공유·지도가 동작한다
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "민달팽이-dev")
                 isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

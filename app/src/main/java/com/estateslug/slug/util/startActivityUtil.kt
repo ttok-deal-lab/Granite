@@ -47,11 +47,14 @@ fun moveToLoginWithBackStackClear(context: Context, intentBlock: Intent.() -> Un
 }
 
 
+// 개발 앱(com.estateslug.slug.dev)은 스토어에 없다 — 어느 빌드든 스토어 앱 페이지로 보낸다
+private const val STORE_PACKAGE = "com.estateslug.slug"
+
 fun moveToStore(context: Context) {
     with(context) {
         val intent = Intent(
             Intent.ACTION_VIEW,
-            "market://details?id=${context.packageName}".toUri()
+            "market://details?id=$STORE_PACKAGE".toUri()
         ).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -59,7 +62,7 @@ fun moveToStore(context: Context) {
             startActivity(
                 Intent(
                     Intent.ACTION_VIEW,
-                    "https://play.google.com/store/apps/details?id=${context.packageName}".toUri()
+                    "https://play.google.com/store/apps/details?id=$STORE_PACKAGE".toUri()
                 )
             )
         }
