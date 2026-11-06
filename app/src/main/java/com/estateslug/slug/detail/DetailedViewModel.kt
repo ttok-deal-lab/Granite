@@ -284,7 +284,8 @@ private fun CourtSaleDetail.toDetailSimpleInformationUiModel(isFavorite: Boolean
         numberOfFavorite = zzimCount,
         nameOfProduct = salesBuildingName,
         numberOfProduct = salesNumber,
-        typeDisplayName = ProductItemUiModel.getStringFromCategory(salesCategories.first()),
+        // 용도 목록이 비어 오면 first()가 NoSuchElementException — 빈 값은 getStringFromCategory의 else(기타)로
+        typeDisplayName = ProductItemUiModel.getStringFromCategory(salesCategories.firstOrNull().orEmpty()),
         size = exclusiveArea.exclusiveAreaToSize(),
         labelModels = labelModels(),
         lowestPrice = lowestSalesPrice,

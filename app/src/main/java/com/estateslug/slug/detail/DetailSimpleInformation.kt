@@ -79,6 +79,11 @@ fun DetailSimpleInformation(
 
 }
 
+// 감정가 대비 가격 차이 비율(소수 둘째 자리 버림). 감정가가 0이면 Long 나눗셈이 ArithmeticException을 던진다 —
+// 서버가 값을 빼거나 null로 보내도 Gson이 0으로 채우므로(0.0.6에서 상세 크래시) 비율을 낼 수 없으면 null
+internal fun priceDiffPercentage(priceDiff: Long, appraisalPrice: Long): Double? =
+    if (appraisalPrice > 0) priceDiff * 10000 / appraisalPrice / 100.0 else null
+
 @Composable
 private fun RecentAuctionPrice(
     lowestPrice: Long,
@@ -94,7 +99,7 @@ private fun RecentAuctionPrice(
     val displayRecentDealPrice =
         if (recentDeal.isNone) stringResource(R.string.detail_recent_deal_none)
         else numberToCurrency(recentDeal.price)
-    val percentageOfPriceDiff = priceDiff * 10000 / appraisalPrice / 100.0
+    val percentageOfPriceDiff = priceDiffPercentage(priceDiff = priceDiff, appraisalPrice = appraisalPrice)
 
     val shape = RoundedCornerShape(8.dp)
     Column(
@@ -148,9 +153,10 @@ private fun RecentAuctionPrice(
                     )
                     Spacer(Modifier.width(2.dp))
                     Text(
-                        text = if (priceDiff == 0L) "-" else "$displayPriceDiff (${percentageOfPriceDiff}%)",
+                        text = if (priceDiff == 0L || percentageOfPriceDiff == null) "-" else "$displayPriceDiff (${percentageOfPriceDiff}%)",
                         style = SlugTypographyStyle.BodyTinyMedium,
                         color = when {
+                            percentageOfPriceDiff == null -> SlugTheme.colors.neutralSubtler
                             priceDiff > 0 -> SlugTheme.colors.critical
                             priceDiff < 0 -> SlugTheme.colors.primary
                             else -> SlugTheme.colors.neutralSubtler
