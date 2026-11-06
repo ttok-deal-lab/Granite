@@ -27,15 +27,13 @@ firebaseCrashlyticsGradle = "3.0.8"
 
 #SNS
 naverLogin = "5.10.0"
-#kakaoLogin = "2.23.2"
 googleLogin = "1.3.0"
 googleIdentity = "1.1.1"
 
-#KaKao-All
-kakaoAll= "2.25.0"
+#Kakao SDK — 로그인(user)·공유(share) 모듈만 쓴다. v2-all은 친구 선택·톡 채널·인증 화면까지 들여와
+#사전 출시 보고서에서 친구 선택 화면 크래시(Picker is not set)가 났다
+kakaoSdk = "2.25.0"
 
-#Share
-#kakaoShare = "2.23.2"
 #MAP
 kakaoMaps = "2.12.18"
 
@@ -106,15 +104,12 @@ naver-login = { group = "com.navercorp.nid", name = "oauth", version.ref = "nave
 google-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "googleLogin" }
 google-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "googleLogin" }
 google-googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleIdentity" }
-#kakao-login = { group = "com.kakao.sdk", name = "v2-user", version.ref = "kakaoLogin" }
+kakao-user = { group = "com.kakao.sdk", name = "v2-user", version.ref = "kakaoSdk" }
 
 #KakaoShare
-#kakao-share = { group = "com.kakao.sdk", name = "v2-share", version.ref = "kakaoShare" }
+kakao-share = { group = "com.kakao.sdk", name = "v2-share", version.ref = "kakaoSdk" }
 #MAP
 kakao-maps = { group = "com.kakao.maps.open", name = "android", version.ref = "kakaoMaps" }
-
-#Kakao
-kakao-all = { group = "com.kakao.sdk", name = "v2-all", version.ref = "kakaoAll" }
 
 
 #DI - hilt

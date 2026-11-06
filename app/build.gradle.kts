@@ -187,10 +187,9 @@ dependencies {
     implementation(libs.google.googleid)
     implementation(libs.google.credentials)
     implementation(libs.google.credentials.play.services.auth)
-    implementation(libs.kakao.all)
-//    implementation(libs.kakao.login)
+    implementation(libs.kakao.user)
     //Share
-//    implementation(libs.kakao.share)
+    implementation(libs.kakao.share)
 //    Map sdk
     implementation(libs.kakao.maps)
 
