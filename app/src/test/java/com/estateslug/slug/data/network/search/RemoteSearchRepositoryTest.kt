@@ -3,15 +3,20 @@ package com.estateslug.slug.data.network.search
 import com.estateslug.slug.testutil.RecordingSearchService
 import com.estateslug.slug.testutil.createRemoteSearchRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
 
-/** getProductListByCursor의 결과 포장 — 실패는 Result로 돌려주되 취소는 그대로 던진다 */
+/** getProductListByCursor의 결과 포장 — 실패는 Result로 돌려주되, 호출한 코루틴이 취소됐으면 취소로 끝낸다 */
+@OptIn(ExperimentalCoroutinesApi::class)
 class RemoteSearchRepositoryTest {
 
     private val service = RecordingSearchService()
@@ -38,15 +43,32 @@ class RemoteSearchRepositoryTest {
     }
 
     @Test
-    fun `취소는 실패 Result로 삼키지 않고 그대로 던진다`() = runTest {
-        val cancellation = CancellationException("취소")
-        service.enqueueFailure(cancellation)
-
-        try {
+    fun `호출한 코루틴이 취소되면 실패 Result를 돌려주지 않고 거기서 끝난다`() = runTest {
+        service.enqueueGate()
+        var returned = false
+        val job = launch {
             repository.getProductListByCursor("", SearchQuery())
-            fail("CancellationException이 던져져야 한다")
-        } catch (e: CancellationException) {
-            assertSame(cancellation, e)
+            // 취소를 실패 Result로 바꿔 돌려주면 이 줄이 실행된다
+            returned = true
         }
+        runCurrent()
+        assertEquals(1, service.calls.size)
+
+        job.cancel()
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
+        assertFalse(returned)
+    }
+
+    @Test
+    fun `코루틴이 살아 있는데 올라온 CancellationException은 실패 Result로 돌려준다`() = runTest {
+        val stray = CancellationException("취소되지 않았는데 올라온 예외")
+        service.enqueueFailure(stray)
+
+        val result = repository.getProductListByCursor("", SearchQuery())
+
+        assertTrue(result.isFailure)
+        assertSame(stray, result.exceptionOrNull())
     }
 }

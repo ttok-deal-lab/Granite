@@ -152,6 +152,9 @@ class SearchViewModel @Inject constructor(
 
     fun searchWithCheck(keyword: String, onHasResult: () -> Unit) {
         lastJob?.cancel()
+        // 취소된 앞 검색은 로딩을 끄지 못하고 끝난다(저장소가 취소를 실패로 바꾸지 않는다).
+        // 여기서 끄고, 검색어가 있으면 아래에서 다시 켠다 — 빈 검색어로 다시 검색해도 스피너가 남지 않는다
+        _isSearchLoading.value = false
         lastJob = viewModelScope.launch {
             val trimmed = keyword.trim()
             if (trimmed.isBlank()) return@launch

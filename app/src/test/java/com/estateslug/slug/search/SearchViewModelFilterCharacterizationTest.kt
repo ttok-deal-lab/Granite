@@ -12,6 +12,7 @@ import com.estateslug.slug.testutil.RecordingSearchService
 import com.estateslug.slug.testutil.RecordingSearchService.SearchCall
 import com.estateslug.slug.testutil.SearchFilterDriver
 import com.estateslug.slug.testutil.createRemoteSearchRepository
+import com.estateslug.slug.testutil.hitResponse
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -158,6 +159,62 @@ class SearchViewModelFilterCharacterizationTest {
         assertFalse(viewModel.isSearchLoading.value)
         assertEquals(0, hasResultCount)
     }
+
+    @Test
+    fun `4-2 사전 확인 응답을 기다리는 중에 빈 검색어로 다시 검색하면 앞 검색을 버리고 로딩을 끈다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, _) = settledSearch()
+            var hasResultCount = 0
+
+            val gate = service.enqueueGate()
+            viewModel.searchWithCheck("부산") { hasResultCount++ }
+            runCurrent()
+            assertEquals(listOf(expectedCall(keyword = "부산")), service.calls)
+            assertTrue(viewModel.isSearchLoading.value)
+
+            viewModel.searchWithCheck("   ") { hasResultCount++ }
+            advanceUntilIdle()
+
+            // 취소된 검색은 결과 없음으로 바꾸지도, 스피너를 남기지도 않는다
+            assertFalse(viewModel.isSearchLoading.value)
+            assertFalse(viewModel.isSearchResultEmpty.value)
+
+            // 버려진 요청의 응답이 늦게 와도 결과 화면으로 넘기지 않는다
+            gate.complete(hitResponse(5))
+            advanceUntilIdle()
+            assertEquals(0, hasResultCount)
+            assertEquals(listOf(expectedCall(keyword = "부산")), service.calls)
+        }
+
+    @Test
+    fun `4-3 사전 확인 응답을 기다리는 중에 다른 검색어로 검색하면 뒤 검색만 결과를 낸다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, _) = settledSearch()
+            val results = mutableListOf<String>()
+
+            val firstGate = service.enqueueGate()
+            viewModel.searchWithCheck("부산") { results += "부산" }
+            runCurrent()
+
+            val secondGate = service.enqueueGate()
+            viewModel.searchWithCheck("강남") { results += "강남" }
+            runCurrent()
+
+            // 앞 검색이 취소돼도 뒤 검색이 끝날 때까지 로딩은 켜져 있고 결과 없음도 켜지지 않는다
+            assertTrue(viewModel.isSearchLoading.value)
+            assertFalse(viewModel.isSearchResultEmpty.value)
+
+            firstGate.complete(hitResponse(5))
+            runCurrent()
+            assertTrue(viewModel.isSearchLoading.value)
+            assertEquals(emptyList<String>(), results)
+
+            secondGate.complete(hitResponse(3))
+            runCurrent()
+            assertEquals(listOf("강남"), results)
+            assertFalse(viewModel.isSearchLoading.value)
+            assertFalse(viewModel.isSearchResultEmpty.value)
+        }
 
     @Test
     fun `5 search는 사전 확인 없이 trim한 키워드와 현재 필터로 본 조회를 한다`() = runTest(mainDispatcherRule.dispatcher) {

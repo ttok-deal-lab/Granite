@@ -4,6 +4,7 @@ import com.estateslug.slug.data.network.search.Region
 import com.estateslug.slug.data.network.search.SearchResponseDTO
 import com.estateslug.slug.data.network.search.SearchService
 import com.estateslug.slug.data.network.search.Sort
+import kotlinx.coroutines.CompletableDeferred
 import java.io.IOException
 
 /**
@@ -12,7 +13,7 @@ import java.io.IOException
  *
  * 저장소(RemoteSearchRepository)는 실제 인스턴스를 쓰고 이 서비스만 바꿔 끼운다 —
  * kotlin.Result 반환 함수를 mockk로 스텁하면 value class 맹글링 때문에 깨진다(FavoriteStateStoreTest 참고).
- * 응답은 일시 중단 없이 바로 돌려주므로 요청 시각은 호출한 코루틴이 재개된 가상 시각과 같다.
+ * 응답은 일시 중단 없이 바로 돌려주므로 요청 시각은 호출한 코루틴이 재개된 가상 시각과 같다([enqueueGate]로 넣은 요청만 예외).
  */
 class RecordingSearchService : SearchService {
 
@@ -37,7 +38,7 @@ class RecordingSearchService : SearchService {
     private val _autoCompleteCalls = mutableListOf<String>()
     val autoCompleteCalls: List<String> get() = _autoCompleteCalls.toList()
 
-    private val replies = ArrayDeque<() -> SearchResponseDTO>()
+    private val replies = ArrayDeque<suspend () -> SearchResponseDTO>()
 
     fun enqueue(response: SearchResponseDTO) {
         replies.addLast { response }
@@ -47,6 +48,16 @@ class RecordingSearchService : SearchService {
 
     fun enqueueFailure(error: Exception = IOException("가짜 네트워크 오류")) {
         replies.addLast { throw error }
+    }
+
+    /**
+     * 응답을 테스트가 풀어 줄 때까지 기다리는 요청을 넣는다(진행 중인 요청 흉내).
+     * 기다리는 동안 호출한 코루틴이 취소되면 Retrofit suspend 함수처럼 CancellationException으로 끝난다
+     */
+    fun enqueueGate(): CompletableDeferred<SearchResponseDTO> {
+        val gate = CompletableDeferred<SearchResponseDTO>()
+        replies.addLast { gate.await() }
+        return gate
     }
 
     /** 지금까지 기록한 search 호출을 비운다(큐에 넣어 둔 응답은 그대로) */
