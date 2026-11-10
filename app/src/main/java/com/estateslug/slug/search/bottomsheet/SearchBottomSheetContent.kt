@@ -23,12 +23,10 @@ fun SearchBottomSheetContent(
             )
         }
 
-        // 건물·경매 버튼은 지금처럼 원시 숫자로 표기한다(F18 fix에서 formatProductCount로 통일)
         ProductFilterSheet.BuildingType -> {
             ProductBuildingTypeSheet(
                 actions = searchViewModel.filter,
                 requestHideBottomSheet = requestHideBottomSheet,
-                buttonCountText = { it.toString() },
             )
         }
 
@@ -36,7 +34,6 @@ fun SearchBottomSheetContent(
             ProductAuctionStateSheet(
                 actions = searchViewModel.filter,
                 requestHideBottomSheet = requestHideBottomSheet,
-                buttonCountText = { it.toString() },
             )
         }
 

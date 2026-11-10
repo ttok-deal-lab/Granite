@@ -46,13 +46,12 @@ fun ProductSortingSheet(
 
 /**
  * 건물용도 시트. 열 때 임시 개수를 목록 총계로 맞추고, 칩을 바꿀 때마다 임시 개수를 다시 조회한다.
- * @param buttonCountText 'N개 매물보기'의 N 표기. 리팩터 동안만 존재(홈 ::formatProductCount, 검색 { it.toString() }) — F18 fix에서 삭제
+ * 버튼 개수는 홈·검색 모두 formatProductCount로 표기한다('1,234개', 상한 '9,999+개').
  */
 @Composable
 fun ProductBuildingTypeSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
-    buttonCountText: (Long) -> String,
 ) {
     val filterState by actions.filterState.collectAsStateWithLifecycle()
     val valueOfItem by actions.tempProductSize.collectAsStateWithLifecycle()
@@ -64,7 +63,7 @@ fun ProductBuildingTypeSheet(
         filterName = stringResource(R.string.filter_header_building),
         selectedOptions = filterState.buildingTypes,
         options = BuildingFilterType.entries,
-        buttonText = stringResource(R.string.product_filter_show_count, buttonCountText(valueOfItem)),
+        buttonText = stringResource(R.string.product_filter_show_count, formatProductCount(valueOfItem)),
         onConfirmClicked = { list ->
             actions.changeBuildingFilterSelectList(list)
             requestHideBottomSheet()
@@ -74,15 +73,11 @@ fun ProductBuildingTypeSheet(
     )
 }
 
-/**
- * 경매상태 시트. 동작은 [ProductBuildingTypeSheet]와 같다.
- * @param buttonCountText 'N개 매물보기'의 N 표기. 리팩터 동안만 존재(홈 ::formatProductCount, 검색 { it.toString() }) — F18 fix에서 삭제
- */
+/** 경매상태 시트. 동작과 버튼 개수 표기는 [ProductBuildingTypeSheet]와 같다 */
 @Composable
 fun ProductAuctionStateSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
-    buttonCountText: (Long) -> String,
 ) {
     val filterState by actions.filterState.collectAsStateWithLifecycle()
     val valueOfItem by actions.tempProductSize.collectAsStateWithLifecycle()
@@ -94,7 +89,7 @@ fun ProductAuctionStateSheet(
         filterName = stringResource(R.string.filter_header_auction_status),
         selectedOptions = filterState.auctionStatuses,
         options = AuctionStatusFilterType.entries,
-        buttonText = stringResource(R.string.product_filter_show_count, buttonCountText(valueOfItem)),
+        buttonText = stringResource(R.string.product_filter_show_count, formatProductCount(valueOfItem)),
         onConfirmClicked = { list ->
             actions.changeAuctionFilterSelectList(list)
             requestHideBottomSheet()
@@ -191,11 +186,7 @@ private fun PreviewProductBuildingTypeSheet() {
     }
     SlugTheme {
         Surface {
-            ProductBuildingTypeSheet(
-                actions = actions,
-                requestHideBottomSheet = {},
-                buttonCountText = ::formatProductCount,
-            )
+            ProductBuildingTypeSheet(actions = actions, requestHideBottomSheet = {})
         }
     }
 }
@@ -211,11 +202,7 @@ private fun PreviewProductAuctionStateSheet() {
     }
     SlugTheme {
         Surface {
-            ProductAuctionStateSheet(
-                actions = actions,
-                requestHideBottomSheet = {},
-                buttonCountText = ::formatProductCount,
-            )
+            ProductAuctionStateSheet(actions = actions, requestHideBottomSheet = {})
         }
     }
 }

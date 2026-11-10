@@ -10,7 +10,6 @@ import com.estateslug.slug.productfilter.ProductBuildingTypeSheet
 import com.estateslug.slug.productfilter.ProductFilterSheet
 import com.estateslug.slug.productfilter.ProductPriceRangeSheet
 import com.estateslug.slug.productfilter.ProductSortingSheet
-import com.estateslug.slug.util.formatProductCount
 
 /**
  * 홈 바텀시트 본문. 필터 시트 4종이 Activity 범위 HomeViewModel을 얻는 유일한 곳이고, 시트에는 [HomeViewModel.filter]만 넘긴다.
@@ -45,7 +44,6 @@ fun HomeBottomSheetContent(
                 ProductBuildingTypeSheet(
                     actions = homeViewModel.filter,
                     requestHideBottomSheet = requestHideBottomSheet,
-                    buttonCountText = ::formatProductCount,
                 )
             }
 
@@ -53,7 +51,6 @@ fun HomeBottomSheetContent(
                 ProductAuctionStateSheet(
                     actions = homeViewModel.filter,
                     requestHideBottomSheet = requestHideBottomSheet,
-                    buttonCountText = ::formatProductCount,
                 )
             }
 
