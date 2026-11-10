@@ -95,13 +95,7 @@ class SearchViewModel @Inject constructor(
             filter.appliedQuery
                 .debounce(250)
                 .distinctUntilChanged()
-                .collectLatest {
-                    _numberOfProduct.emit(0L)
-                    paginator.loadInitial()
-                    val totalCount = _paginationState.value.totalCount
-                    _numberOfProduct.emit(totalCount)
-                    filter.onTotalCountLoaded(totalCount)
-                }
+                .collectLatest { loadInitialAndPublishCount() }
         }
     }
 
@@ -110,7 +104,20 @@ class SearchViewModel @Inject constructor(
     }
 
     fun retryInitialLoad() {
-        viewModelScope.launch { paginator.loadInitial() }
+        viewModelScope.launch { loadInitialAndPublishCount() }
+    }
+
+    /**
+     * 첫 페이지 조회와 개수 반영을 한 묶음으로 둔다 — 쿼리 변경과 '다시 시도'가 같은 길을 타야
+     * 재시도 뒤에도 '상품 N'과 시트 버튼 건수가 채워진다.
+     * 개수는 조회가 끝난 시점의 목록 상태에서 한 번만 읽는다(관심 토글이 totalCount를 ±1 하므로 상태를 계속 따라가지 않는다)
+     */
+    private suspend fun loadInitialAndPublishCount() {
+        _numberOfProduct.emit(0L)
+        paginator.loadInitial()
+        val totalCount = _paginationState.value.totalCount
+        _numberOfProduct.emit(totalCount)
+        filter.onTotalCountLoaded(totalCount)
     }
 
     private var autoCompleteJob: Job? = null

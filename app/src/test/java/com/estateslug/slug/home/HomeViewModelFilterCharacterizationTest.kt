@@ -234,7 +234,7 @@ class HomeViewModelFilterCharacterizationTest {
     }
 
     @Test
-    fun `17 현행 버그 고정 F21 - 첫 조회 실패 뒤 다시 시도로 성공해도 상품 수와 임시 개수는 0이다`() =
+    fun `17 첫 조회 실패 뒤 다시 시도로 성공하면 상품 수와 임시 개수가 채워진다(F21 수정)`() =
         runTest(mainDispatcherRule.dispatcher) {
             service.enqueueFailure()
             val viewModel = createViewModel()
@@ -248,11 +248,28 @@ class HomeViewModelFilterCharacterizationTest {
             viewModel.retryInitialLoad()
             advanceUntilIdle()
 
-            // 재시도는 같은 쿼리로 나가고 목록은 성공했지만
+            // 재시도는 같은 쿼리로 나가고, 목록과 함께 개수도 채워진다
             assertEquals(listOf(expectedCall(), expectedCall()), service.calls)
             assertEquals(50L, viewModel.paginationState.value.totalCount)
             assertNull(viewModel.paginationState.value.error)
-            // 개수는 갱신되지 않는다(단계 12 fix에서 반전)
+            assertEquals(50L, driver.numberOfProduct)
+            assertEquals(50L, driver.tempCount)
+        }
+
+    @Test
+    fun `17-2 다시 시도가 또 실패하면 상품 수와 임시 개수는 0으로 남는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            service.enqueueFailure()
+            val viewModel = createViewModel()
+            val driver = HomeFilterDriver(viewModel)
+            backgroundScope.launch { viewModel.paginationState.collect {} }
+            advanceUntilIdle()
+
+            service.enqueueFailure()
+            viewModel.retryInitialLoad()
+            advanceUntilIdle()
+
+            assertTrue(viewModel.paginationState.value.isInitialError)
             assertEquals(0L, driver.numberOfProduct)
             assertEquals(0L, driver.tempCount)
         }
