@@ -115,6 +115,7 @@ fun ProductAuctionStateSheet(
 
 /**
  * 가격 시트. 초안 초기값은 확정 가격이고, 확정 버튼을 누를 때 초안을 반영한다.
+ * 임시 개수는 초안이 실제로 바뀔 때만 다시 조회한다.
  * 버튼 개수는 PriceRangeFilter 안에서 formatProductCount로 표기한다(홈·검색 같음).
  */
 @Composable
@@ -132,6 +133,9 @@ fun ProductPriceRangeSheet(
 
     fun onRangeChanged(value: Pair<Long, Long>) {
         val result = priceFromSliderValues(value, PriceFilterSpec.MIN_PRICE, PriceFilterSpec.MAX_PRICE)
+        // 슬라이더는 크기가 정해질 때도 현재 값을 한 번 알려 준다. 초안과 같으면 조회하지 않는다 —
+        // 그러지 않으면 시트를 열기만 해도 개수 요청과 스피너가 생긴다
+        if (result == price) return
         price = result
         actions.updateTempPriceRange(result)
     }
