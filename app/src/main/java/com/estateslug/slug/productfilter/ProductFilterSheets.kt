@@ -2,6 +2,7 @@ package com.estateslug.slug.productfilter
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,17 @@ fun ProductSortingSheet(
 }
 
 /**
+ * 시트가 닫히거나 다른 시트로 바뀔 때 진행 중인 임시 개수 조회를 버린다.
+ * 남겨 두면 늦게 온 응답이 다음에 연 시트의 개수를 덮어쓰거나 스피너를 끈다.
+ */
+@Composable
+private fun CancelTempCountOnDispose(actions: ProductFilterActions) {
+    DisposableEffect(actions) {
+        onDispose { actions.cancelTempCount() }
+    }
+}
+
+/**
  * 건물용도 시트. 열 때 임시 개수를 목록 총계로 맞추고, 칩을 바꿀 때마다 임시 개수를 다시 조회한다.
  * 버튼 개수는 홈·검색 모두 formatProductCount로 표기한다('1,234개', 상한 '9,999+개').
  */
@@ -58,6 +70,7 @@ fun ProductBuildingTypeSheet(
     val isLoading by actions.isTempCountLoading.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { actions.fetchTempCountFromTotal() }
+    CancelTempCountOnDispose(actions)
 
     FilterContent(
         filterName = stringResource(R.string.filter_header_building),
@@ -84,6 +97,7 @@ fun ProductAuctionStateSheet(
     val isLoading by actions.isTempCountLoading.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { actions.fetchTempCountFromTotal() }
+    CancelTempCountOnDispose(actions)
 
     FilterContent(
         filterName = stringResource(R.string.filter_header_auction_status),
@@ -114,6 +128,7 @@ fun ProductPriceRangeSheet(
     val isLoading by actions.isTempCountLoading.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { actions.fetchTempCountFromTotal() }
+    CancelTempCountOnDispose(actions)
 
     fun onRangeChanged(value: Pair<Long, Long>) {
         val result = priceFromSliderValues(value, PriceFilterSpec.MIN_PRICE, PriceFilterSpec.MAX_PRICE)
@@ -161,6 +176,7 @@ private class PreviewProductFilterActions(
     override fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) = Unit
     override fun updateTempPriceRange(price: Price) = Unit
     override fun fetchTempCountFromTotal() = Unit
+    override fun cancelTempCount() = Unit
 }
 
 @Preview

@@ -2,19 +2,22 @@ package com.estateslug.slug.productfilter
 
 import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.data.network.search.VerificationStatus
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 임시 개수 — 기존 두 VM의 fetchTempCount·fetchTempCountFromTotal·clearTempQuery와 같은 순서·타이밍인지 고정한다.
+ * 임시 개수 — 조회 순서·타이밍과, 버려진 조회가 개수·스피너를 건드리지 않는지를 고정한다.
  * 카운터는 runTest의 backgroundScope에서 돌린다(테스트 끝에 남은 잡은 자동 취소).
  * advanceUntilIdle은 backgroundScope의 지연 작업을 기다리지 않으므로 [advanceAll]로 시간을 넉넉히 넘긴다.
  */
@@ -33,6 +36,26 @@ class TempProductCounterTest {
         suspend fun invoke(query: SearchQuery): Result<Long> {
             calls += query
             return responses.removeFirstOrNull() ?: Result.success(defaultCount)
+        }
+    }
+
+    /**
+     * 응답을 테스트가 직접 풀어 주는 가짜 개수 조회. 취소돼도 응답이 올 때까지 기다렸다가 돌려준다 —
+     * 취소 예외를 삼키고 늦게 결과를 돌려주는 저장소(runCatching)를 흉내 낸다
+     */
+    private class GatedFetch {
+        val calls = mutableListOf<SearchQuery>()
+        private val gates = mutableMapOf<SearchQuery, CompletableDeferred<Result<Long>>>()
+
+        private fun gate(query: SearchQuery) = gates.getOrPut(query) { CompletableDeferred() }
+
+        suspend fun invoke(query: SearchQuery): Result<Long> {
+            calls += query
+            return withContext(NonCancellable) { gate(query).await() }
+        }
+
+        fun respond(query: SearchQuery, result: Result<Long>) {
+            gate(query).complete(result)
         }
     }
 
@@ -154,7 +177,7 @@ class TempProductCounterTest {
     }
 
     @Test
-    fun `clear는 잡을 취소하고 loading을 바로 끄며 count는 launch 안에서 0으로 만든다`() = runTest {
+    fun `cancel은 지연 중인 조회를 버리고 loading을 바로 끄며 count는 그대로 둔다`() = runTest {
         val fetch = FakeFetch()
         val counter = counter(fetch)
         counter.setCount(5L)
@@ -162,12 +185,98 @@ class TempProductCounterTest {
         runCurrent()
         assertTrue(counter.isLoading.value)
 
-        counter.clear()
+        counter.cancel()
         assertFalse(counter.isLoading.value)
-        assertEquals(5L, counter.count.value)
 
         advanceAll()
-        assertEquals(0L, counter.count.value)
+        assertEquals(5L, counter.count.value)
         assertTrue(fetch.calls.isEmpty())
+    }
+
+    @Test
+    fun `조회 도중 새 request가 오면 앞 조회의 늦은 응답은 개수도 스피너도 건드리지 않는다`() = runTest {
+        val fetch = GatedFetch()
+        val counter = TempProductCounter(scope = backgroundScope, fetchTotalCount = fetch::invoke)
+        counter.setCount(5L)
+
+        counter.request(queryA)
+        advanceTimeBy(301)
+        runCurrent()
+        assertEquals(listOf(queryA), fetch.calls)
+
+        // A 응답을 기다리는 중에 B를 요청한다
+        counter.request(queryB)
+        advanceTimeBy(301)
+        runCurrent()
+        assertEquals(listOf(queryA, queryB), fetch.calls)
+
+        // 버려진 A의 응답이 늦게 도착해도 B가 끝나기 전까지 스피너는 켜져 있고 개수는 그대로다
+        fetch.respond(queryA, Result.success(111L))
+        runCurrent()
+        assertTrue(counter.isLoading.value)
+        assertEquals(5L, counter.count.value)
+
+        fetch.respond(queryB, Result.success(222L))
+        runCurrent()
+        assertEquals(222L, counter.count.value)
+        assertFalse(counter.isLoading.value)
+    }
+
+    @Test
+    fun `조회 도중 cancel하면 늦은 응답은 개수를 바꾸지 않는다`() = runTest {
+        val fetch = GatedFetch()
+        val counter = TempProductCounter(scope = backgroundScope, fetchTotalCount = fetch::invoke)
+        counter.setCount(5L)
+
+        counter.request(queryA)
+        advanceTimeBy(301)
+        runCurrent()
+        assertEquals(listOf(queryA), fetch.calls)
+
+        counter.cancel()
+        assertFalse(counter.isLoading.value)
+
+        fetch.respond(queryA, Result.success(111L))
+        advanceAll()
+        assertEquals(5L, counter.count.value)
+        assertFalse(counter.isLoading.value)
+    }
+
+    @Test
+    fun `postCount는 진행 중인 조회를 버리고 총계를 넣는다`() = runTest {
+        val fetch = GatedFetch()
+        val counter = TempProductCounter(scope = backgroundScope, fetchTotalCount = fetch::invoke)
+
+        counter.request(queryA)
+        advanceTimeBy(301)
+        runCurrent()
+        assertTrue(counter.isLoading.value)
+
+        // 다른 시트를 열었다 — 앞 시트의 조회는 버리고 목록 총계로 맞춘다
+        counter.postCount { 77L }
+        assertFalse(counter.isLoading.value)
+        runCurrent()
+        assertEquals(77L, counter.count.value)
+
+        fetch.respond(queryA, Result.success(111L))
+        advanceAll()
+        assertEquals(77L, counter.count.value)
+        assertFalse(counter.isLoading.value)
+    }
+
+    @Test
+    fun `cancel 뒤에도 다시 request할 수 있다`() = runTest {
+        val fetch = FakeFetch(defaultCount = 9L)
+        val counter = counter(fetch)
+
+        counter.request(queryA)
+        runCurrent()
+        counter.cancel()
+        counter.request(queryB)
+        advanceAll()
+
+        assertEquals(listOf(queryB), fetch.calls)
+        assertEquals(9L, counter.count.value)
+        assertFalse(counter.isLoading.value)
     }
 }

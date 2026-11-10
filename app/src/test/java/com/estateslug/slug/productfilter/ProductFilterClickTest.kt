@@ -58,6 +58,10 @@ class ProductFilterClickTest {
         override fun fetchTempCountFromTotal() {
             calls += "fetchTempCountFromTotal"
         }
+
+        override fun cancelTempCount() {
+            calls += "cancelTempCount"
+        }
     }
 
     /** 액션 호출과 시트 열기 람다 호출을 한 목록에 모아 돌려준다 */

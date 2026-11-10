@@ -4,14 +4,16 @@ import com.estateslug.slug.data.network.search.SearchQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 바텀시트 'N개 매물보기' 임시 개수. 리팩터 동안은 기존 두 VM의 동작을 한 줄씩 옮긴 것(레이스 F20 포함).
- * 생성자는 코루틴을 시작하지 않는다 — 잡은 [request]·[postCount]·[clear]에서만 띄운다.
+ * 바텀시트 'N개 매물보기' 임시 개수. 조회는 한 번에 하나만 살아 있다 — 새 [request]·[postCount]·[cancel]이
+ * 앞선 조회를 버리고, 버려진 조회는 응답이 늦게 와도 개수·스피너를 건드리지 않는다.
+ * 생성자는 코루틴을 시작하지 않는다 — 잡은 [request]·[postCount]에서만 띄운다.
  */
 class TempProductCounter(
     private val scope: CoroutineScope,
@@ -27,17 +29,17 @@ class TempProductCounter(
 
     private var job: Job? = null
 
-    /**
-     * 이전 잡 취소 → loading=true → delay → onSuccess일 때만 갱신 → loading=false.
-     * 취소된 잡이 fetch 도중 끝나면 loading=false가 새 잡보다 먼저 올 수 있다(F20, 별도 fix에서 수정)
-     */
+    /** 이전 잡 취소 → loading=true → delay → onSuccess일 때만 갱신 → loading=false */
     fun request(query: SearchQuery) {
         job?.cancel()
         job = scope.launch {
             _isLoading.value = true
             delay(delayMillis)
-            fetchTotalCount(query)
-                .onSuccess { _count.value = it }
+            val result = fetchTotalCount(query)
+            // 조회 도중 취소됐으면 여기서 끝낸다. 취소를 모르고 돌아온 응답이
+            // 새 조회의 개수를 덮어쓰거나 스피너를 먼저 끄지 않게 한다
+            ensureActive()
+            result.onSuccess { _count.value = it }
             _isLoading.value = false
         }
     }
@@ -47,16 +49,20 @@ class TempProductCounter(
         _count.value = value
     }
 
-    /** 시트를 열 때 총계 복사(기존 fetchTempCountFromTotal: launch 안에서 값을 읽는 순서 유지) */
+    /**
+     * 시트를 열 때 총계 복사. 앞 시트에서 남은 조회는 버린다.
+     * 값은 launch 안에서 읽는다(기존 fetchTempCountFromTotal의 순서 유지)
+     */
     fun postCount(provider: () -> Long) {
+        cancel()
         scope.launch { _count.value = provider() }
     }
 
-    /** 기존 clearTempQuery(호출처 0건, F20 fix에서 연결) */
-    fun clear() {
+    /** 진행 중인 조회를 버리고 스피너를 끈다. 개수는 그대로 둔다 — 시트가 닫힐 때 부른다 */
+    fun cancel() {
         job?.cancel()
+        job = null
         _isLoading.value = false
-        scope.launch { _count.value = 0L }
     }
 
     companion object {

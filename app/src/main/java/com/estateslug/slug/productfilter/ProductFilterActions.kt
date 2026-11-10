@@ -27,8 +27,11 @@ interface ProductFilterActions {
     fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>)
     fun updateTempPriceRange(price: Price)
 
-    /** 시트를 열 때 확정 총계를 임시 개수로 복사한다 */
+    /** 시트를 열 때 확정 총계를 임시 개수로 복사한다. 앞 시트에서 남은 임시 개수 조회는 버린다 */
     fun fetchTempCountFromTotal()
+
+    /** 시트가 닫힐 때 진행 중인 임시 개수 조회를 버리고 스피너를 끈다 */
+    fun cancelTempCount()
 }
 
 /**

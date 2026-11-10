@@ -380,7 +380,7 @@ class ProductFilterControllerTest {
     }
 
     @Test
-    fun `clearTempCount는 진행 중인 조회를 취소하고 임시 개수를 0으로 만든다`() = runTest {
+    fun `cancelTempCount는 진행 중인 조회를 버리고 스피너를 끄며 임시 개수는 그대로 둔다`() = runTest {
         val fetch = FakeFetch()
         val controller = controller(fetch = fetch)
         controller.onTotalCountLoaded(5L)
@@ -388,11 +388,27 @@ class ProductFilterControllerTest {
         runCurrent()
         assertTrue(controller.isTempCountLoading.value)
 
-        controller.clearTempCount()
+        controller.cancelTempCount()
         assertFalse(controller.isTempCountLoading.value)
 
         advanceAll()
-        assertEquals(0L, controller.tempProductSize.value)
+        assertEquals(5L, controller.tempProductSize.value)
+        assertTrue(fetch.calls.isEmpty())
+    }
+
+    @Test
+    fun `fetchTempCountFromTotal은 진행 중인 미리보기 조회를 버리고 총계로 맞춘다`() = runTest {
+        val fetch = FakeFetch()
+        val controller = controller(fetch = fetch, currentTotalCount = { 40L })
+        controller.updateTempBuildingFilter(listOf(BuildingFilterType.VILLA))
+        runCurrent()
+        assertTrue(controller.isTempCountLoading.value)
+
+        controller.fetchTempCountFromTotal()
+        assertFalse(controller.isTempCountLoading.value)
+
+        advanceAll()
+        assertEquals(40L, controller.tempProductSize.value)
         assertTrue(fetch.calls.isEmpty())
     }
 }

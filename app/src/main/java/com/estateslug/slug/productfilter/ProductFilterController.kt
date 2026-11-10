@@ -98,9 +98,8 @@ class ProductFilterController(
         tempCounter.setCount(total)
     }
 
-    /** 구 clearTempQuery(호출처 0건, F20 fix에서 연결) */
-    fun clearTempCount() {
-        tempCounter.clear()
+    override fun cancelTempCount() {
+        tempCounter.cancel()
     }
 
     /** 필터 변경 공통 순서: 상태 갱신 → 칩 재계산 → 확정 쿼리 갱신(기존 updateFilterState → refreshPagingByCurrentFilters) */
