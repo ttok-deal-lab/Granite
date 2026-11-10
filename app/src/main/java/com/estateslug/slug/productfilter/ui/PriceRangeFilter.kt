@@ -33,6 +33,8 @@ import com.estateslug.slug.productfilter.Price
 import com.estateslug.slug.productfilter.PriceFilterSpec
 import com.estateslug.slug.productfilter.isWholeRange
 import com.estateslug.slug.productfilter.priceFromSliderValues
+import com.estateslug.slug.productfilter.priceToSliderRatio
+import com.estateslug.slug.productfilter.sliderRatioToPrice
 import com.estateslug.slug.ui.component.button.basic.BasicButton
 import com.estateslug.slug.ui.component.button.basic.BasicButtonSizeType
 import com.estateslug.slug.ui.component.button.basic.BasicButtonStyle
@@ -61,28 +63,35 @@ fun <T : Price> PriceRangeFilter(
 
 
     fun percentageToValue(percentage: (Pair<Float, Float>)): Unit {
-        val rangeOfValue = maxValue - minValue
         val changed: Pair<Long, Long> =
             Pair(
-                minValue + (percentage.first * rangeOfValue).toLong(),
-                minValue + (percentage.second * rangeOfValue).toLong()
+                sliderRatioToPrice(percentage.first, minValue, maxValue),
+                sliderRatioToPrice(percentage.second, minValue, maxValue),
             )
         onRangeChanged(changed)
     }
 
-    val startValue = (when (price) {
-        is Price.Range -> price.start
-        is Price.Above -> price.value
-        is Price.Below -> minValue
-        else -> minValue
-    }.toFloat() / maxValue)
+    val startValue = priceToSliderRatio(
+        when (price) {
+            is Price.Range -> price.start
+            is Price.Above -> price.value
+            is Price.Below -> minValue
+            else -> minValue
+        },
+        minValue,
+        maxValue,
+    )
 
-    val endValue = (when (price) {
-        is Price.Range -> price.end
-        is Price.Below -> price.value
-        is Price.Above -> maxValue
-        else -> maxValue
-    }.toFloat() / maxValue)
+    val endValue = priceToSliderRatio(
+        when (price) {
+            is Price.Range -> price.end
+            is Price.Below -> price.value
+            is Price.Above -> maxValue
+            else -> maxValue
+        },
+        minValue,
+        maxValue,
+    )
     val elementDefaultModifier = Modifier.padding(horizontal = 20.dp)
     Column {
         BottomSheetHead(

@@ -19,6 +19,8 @@ class PriceFilterTest {
         assertEquals(200_000_000L, MAX_PRICE)
         assertEquals(-1L, PriceFilterSpec.NO_LIMIT)
         assertEquals(39, PriceFilterSpec.SLIDER_SEGMENTS)
+        assertEquals(40, PriceFilterSpec.SLIDER_STEPS)
+        assertEquals(5_000_000L, PriceFilterSpec.STEP)
     }
 
     // --- toQueryBounds ---
@@ -137,5 +139,62 @@ class PriceFilterTest {
         assertTrue(priceFromSliderValues(MIN_PRICE to hundredMillion).isPriceChipSelected())
         assertTrue(priceFromSliderValues(tenMillion to MAX_PRICE).isPriceChipSelected())
         assertFalse(priceFromSliderValues(MIN_PRICE to MAX_PRICE).isPriceChipSelected())
+    }
+
+    // --- 슬라이더 비율 ↔ 금액 ---
+
+    @Test
+    fun `sliderRatioToPrice - 41개 멈춤 지점이 모두 STEP의 정확한 배수다`() {
+        for (index in 0..PriceFilterSpec.SLIDER_STEPS) {
+            val expected = MIN_PRICE + index * PriceFilterSpec.STEP
+            // 슬라이더가 비율을 만드는 두 가지 float 경로
+            assertEquals("나눗셈 비율 $index", expected, sliderRatioToPrice(index / 40f))
+            assertEquals("곱셈 비율 $index", expected, sliderRatioToPrice(index * (1f / 40)))
+        }
+    }
+
+    @Test
+    fun `sliderRatioToPrice - 비율이 조금 어긋나도 가장 가까운 칸으로 맞춘다`() {
+        val quarter = 10 * PriceFilterSpec.STEP
+        assertEquals(quarter, sliderRatioToPrice(0.25f - 0.004f))
+        assertEquals(quarter, sliderRatioToPrice(0.25f + 0.004f))
+        // 범위를 벗어난 비율은 양 끝으로
+        assertEquals(MIN_PRICE, sliderRatioToPrice(-0.1f))
+        assertEquals(MAX_PRICE, sliderRatioToPrice(1.1f))
+    }
+
+    @Test
+    fun `sliderRatioToPrice - 비율에 범위를 바로 곱하는 옛 계산은 배수에서 어긋난다`() {
+        // 고친 이유를 남긴다: 3/40 지점은 float 곱셈으로 15,000,001원이 된다(다른 칸은 최대 ±16원)
+        val ratio = 3 * (1f / 40)
+        val legacy = MIN_PRICE + (ratio * (MAX_PRICE - MIN_PRICE)).toLong()
+        assertEquals(15_000_001L, legacy)
+        assertEquals(15_000_000L, sliderRatioToPrice(ratio))
+    }
+
+    @Test
+    fun `sliderRatioToPrice - 넘긴 범위와 구간 수 기준으로 계산한다`() {
+        assertEquals(1_000_000_000L, sliderRatioToPrice(0.5f, min = 0L, max = 2_000_000_000L))
+        assertEquals(150L, sliderRatioToPrice(0.5f, min = 100L, max = 200L, steps = 4))
+        assertEquals(125L, sliderRatioToPrice(0.3f, min = 100L, max = 200L, steps = 4))
+    }
+
+    @Test
+    fun `priceToSliderRatio - 금액을 비율로 바꿨다가 되돌리면 같은 금액이다`() {
+        for (index in 0..PriceFilterSpec.SLIDER_STEPS) {
+            val price = MIN_PRICE + index * PriceFilterSpec.STEP
+            assertEquals(price, sliderRatioToPrice(priceToSliderRatio(price)))
+        }
+    }
+
+    @Test
+    fun `priceToSliderRatio - 최솟값이 0이 아니어도 범위 안 위치로 계산하고, 범위 밖은 양 끝이다`() {
+        assertEquals(0f, priceToSliderRatio(100L, min = 100L, max = 200L), 0f)
+        assertEquals(0.5f, priceToSliderRatio(150L, min = 100L, max = 200L), 0f)
+        assertEquals(1f, priceToSliderRatio(200L, min = 100L, max = 200L), 0f)
+        assertEquals(0f, priceToSliderRatio(50L, min = 100L, max = 200L), 0f)
+        assertEquals(1f, priceToSliderRatio(900L, min = 100L, max = 200L), 0f)
+        // 범위가 비면 0
+        assertEquals(0f, priceToSliderRatio(100L, min = 100L, max = 100L), 0f)
     }
 }
