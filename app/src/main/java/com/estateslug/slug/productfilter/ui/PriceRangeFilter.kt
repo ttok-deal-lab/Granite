@@ -62,11 +62,15 @@ fun <T : Price> PriceRangeFilter(
         else price.getDisplayText()
 
 
+    // 슬라이더에 넘기는 segments와 금액 계산의 구간 수는 같은 값에서 나와야 한다(멈춤 지점 = segments + 2곳)
+    val sliderSegments = PriceFilterSpec.SLIDER_SEGMENTS
+    val sliderSteps = sliderSegments + 1
+
     fun percentageToValue(percentage: (Pair<Float, Float>)): Unit {
         val changed: Pair<Long, Long> =
             Pair(
-                sliderRatioToPrice(percentage.first, minValue, maxValue),
-                sliderRatioToPrice(percentage.second, minValue, maxValue),
+                sliderRatioToPrice(percentage.first, minValue, maxValue, sliderSteps),
+                sliderRatioToPrice(percentage.second, minValue, maxValue, sliderSteps),
             )
         onRangeChanged(changed)
     }
@@ -108,7 +112,7 @@ fun <T : Price> PriceRangeFilter(
         Spacer(modifier = elementDefaultModifier.height(12.dp))
         SlugRangeSlider(
             modifier = elementDefaultModifier,
-            segments = PriceFilterSpec.SLIDER_SEGMENTS,
+            segments = sliderSegments,
             startValue = startValue,
             endValue = endValue,
             onRangeChanged = ::percentageToValue,

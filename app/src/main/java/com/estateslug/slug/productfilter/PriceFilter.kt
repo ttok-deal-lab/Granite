@@ -30,7 +30,8 @@ fun sliderRatioToPrice(
     max: Long = PriceFilterSpec.MAX_PRICE,
     steps: Int = PriceFilterSpec.SLIDER_STEPS,
 ): Long {
-    val index = (ratio * steps).roundToInt().coerceIn(0, steps)
+    // NaN은 roundToInt가 예외를 던지므로 맨 앞 칸으로 본다
+    val index = if (ratio.isNaN()) 0 else (ratio * steps).roundToInt().coerceIn(0, steps)
     return min + (max - min) * index / steps
 }
 

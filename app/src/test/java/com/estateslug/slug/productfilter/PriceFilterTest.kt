@@ -161,6 +161,8 @@ class PriceFilterTest {
         // 범위를 벗어난 비율은 양 끝으로
         assertEquals(MIN_PRICE, sliderRatioToPrice(-0.1f))
         assertEquals(MAX_PRICE, sliderRatioToPrice(1.1f))
+        // 계산할 수 없는 비율은 맨 앞 칸(예외를 던지지 않는다)
+        assertEquals(MIN_PRICE, sliderRatioToPrice(Float.NaN))
     }
 
     @Test
