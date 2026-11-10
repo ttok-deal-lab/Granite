@@ -3,6 +3,7 @@ package com.estateslug.slug.data.network.search
 import com.estateslug.slug.domain.search.SearchResultPage
 import com.estateslug.slug.domain.user.GetFavoriteStatusUseCase
 import com.estateslug.slug.util.CursorPage
+import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
 class RemoteSearchRepository @Inject constructor(
@@ -10,6 +11,10 @@ class RemoteSearchRepository @Inject constructor(
     private val getFavoriteStatusUseCase: GetFavoriteStatusUseCase,
 ) {
 
+    /**
+     * 취소는 실패 결과로 바꾸지 않고 그대로 던진다 — 삼키면 취소된 호출자가 실패 처리(onFailure)를 끝까지 돌려
+     * 새 요청의 상태를 덮어쓴다(바텀시트 임시 개수, 검색 사전 확인)
+     */
     suspend fun getProductListByCursor(
         nextCursor: String?,
         query: SearchQuery
@@ -28,7 +33,7 @@ class RemoteSearchRepository @Inject constructor(
                 nextCursor = if (nextCursor.isNullOrBlank()) "unknown" else nextCursor,
                 sort = query.sort,
             ).toDomain()
-        }
+        }.onFailure { if (it is CancellationException) throw it }
 
     suspend fun searchAutoComplete(keyword: String): Result<List<String>> =
         runCatching { searchService.searchAutoComplete(keyword) }
