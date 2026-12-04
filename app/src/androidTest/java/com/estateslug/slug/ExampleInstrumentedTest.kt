@@ -19,6 +19,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.estateslug.slug", appContext.packageName)
+        // debug는 개발 앱(com.estateslug.slug.dev)으로 설치된다(11/06 Firebase 개발 앱 분리)
+        assertTrue(appContext.packageName.startsWith("com.estateslug.slug"))
     }
 }
