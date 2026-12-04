@@ -1,4 +1,4 @@
-package com.estateslug.slug.home.component
+package com.estateslug.slug.ui.component.slider
 
 import android.util.Log
 import androidx.compose.foundation.background

@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
-import com.estateslug.slug.home.component.SlugRangeSlider
 import com.estateslug.slug.productfilter.Price
 import com.estateslug.slug.productfilter.PriceFilterSpec
 import com.estateslug.slug.productfilter.isWholeRange
@@ -38,6 +37,7 @@ import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHead
 import com.estateslug.slug.ui.component.button.basic.BasicButton
 import com.estateslug.slug.ui.component.button.basic.BasicButtonSizeType
 import com.estateslug.slug.ui.component.button.basic.BasicButtonStyle
+import com.estateslug.slug.ui.component.slider.SlugRangeSlider
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.formatProductCount
