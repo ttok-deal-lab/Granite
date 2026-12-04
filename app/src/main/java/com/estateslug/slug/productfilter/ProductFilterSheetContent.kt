@@ -1,6 +1,5 @@
 package com.estateslug.slug.productfilter
 
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -9,18 +8,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
+import com.estateslug.slug.productfilter.ui.FakeProductFilterActions
 import com.estateslug.slug.productfilter.ui.FilterContent
 import com.estateslug.slug.productfilter.ui.PriceRangeFilter
 import com.estateslug.slug.productfilter.ui.SortingTypeItemList
-import com.estateslug.slug.ui.theme.SlugTheme
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.util.formatProductCount
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 // 홈·검색 공통 필터 바텀시트 본문. 그리는 부품(SortingTypeItemList·FilterContent·PriceRangeFilter)에
 // ProductFilterActions를 잇는 코드만 둔다.
@@ -188,88 +184,51 @@ private fun ProductPriceRangeSheet(
     )
 }
 
-/** Preview용 가짜 — 확정은 상태에 반영하고, 임시 개수 조회는 하지 않는다 */
-private class PreviewProductFilterActions(
-    initialState: ProductFilterState = ProductFilterState(),
-    tempCount: Long = 1_234L,
-    isLoading: Boolean = false,
-) : ProductFilterActions {
-    private val _filterState = MutableStateFlow(initialState)
-    override val filterState: StateFlow<ProductFilterState> = _filterState.asStateFlow()
-    override val tempProductSize: StateFlow<Long> = MutableStateFlow(tempCount).asStateFlow()
-    override val isTempCountLoading: StateFlow<Boolean> = MutableStateFlow(isLoading).asStateFlow()
-
-    override fun changeVerifiedSelected() = _filterState.update { it.toggleVerified() }
-    override fun changeFinishedSelected() = _filterState.update { it.toggleFinished() }
-    override fun changeBuildingFilterSelectList(list: List<BuildingFilterType>) =
-        _filterState.update { it.withBuildingTypes(list) }
-
-    override fun changeAuctionFilterSelectList(list: List<AuctionStatusFilterType>) =
-        _filterState.update { it.withAuctionStatuses(list) }
-
-    override fun changePriceRange(price: Price) = _filterState.update { it.withPrice(price) }
-    override fun requestChangeSortingType(type: SortingType) = _filterState.update { it.withSortingType(type) }
-
-    override fun updateTempBuildingFilter(tempList: List<BuildingFilterType>) = Unit
-    override fun updateTempAuctionFilter(tempList: List<AuctionStatusFilterType>) = Unit
-    override fun updateTempPriceRange(price: Price) = Unit
-    override fun fetchTempCountFromTotal() = Unit
-    override fun cancelTempCount() = Unit
-}
-
-@Preview
+@LightDarkPreview
 @Composable
 private fun PreviewProductSortingSheet() {
     val actions = remember {
-        PreviewProductFilterActions(ProductFilterState(sortingType = SortingType.PRICE_ASCENDING))
+        FakeProductFilterActions(ProductFilterState(sortingType = SortingType.PRICE_ASCENDING))
     }
-    SlugTheme {
-        Surface {
-            ProductSortingSheet(actions = actions, requestHideBottomSheet = {})
-        }
+    SlugPreviewSurface {
+        ProductSortingSheet(actions = actions, requestHideBottomSheet = {})
     }
 }
 
-@Preview
+@LightDarkPreview
 @Composable
 private fun PreviewProductBuildingTypeSheet() {
     val actions = remember {
-        PreviewProductFilterActions(
+        FakeProductFilterActions(
             ProductFilterState(buildingTypes = listOf(BuildingFilterType.APARTMENT, BuildingFilterType.VILLA))
         )
     }
-    SlugTheme {
-        Surface {
-            ProductBuildingTypeSheet(actions = actions, requestHideBottomSheet = {})
-        }
+    SlugPreviewSurface {
+        ProductBuildingTypeSheet(actions = actions, requestHideBottomSheet = {})
     }
 }
 
-@Preview
+@LightDarkPreview
 @Composable
 private fun PreviewProductAuctionStateSheet() {
     val actions = remember {
-        PreviewProductFilterActions(
+        FakeProductFilterActions(
             initialState = ProductFilterState(auctionStatuses = listOf(AuctionStatusFilterType.NEW)),
             isLoading = true,
         )
     }
-    SlugTheme {
-        Surface {
-            ProductAuctionStateSheet(actions = actions, requestHideBottomSheet = {})
-        }
+    SlugPreviewSurface {
+        ProductAuctionStateSheet(actions = actions, requestHideBottomSheet = {})
     }
 }
 
-@Preview
+@LightDarkPreview
 @Composable
 private fun PreviewProductPriceRangeSheet() {
     val actions = remember {
-        PreviewProductFilterActions(ProductFilterState(price = Price.Above(50_000_000L)))
+        FakeProductFilterActions(ProductFilterState(price = Price.Above(50_000_000L)))
     }
-    SlugTheme {
-        Surface {
-            ProductPriceRangeSheet(actions = actions, requestHideBottomSheet = {})
-        }
+    SlugPreviewSurface {
+        ProductPriceRangeSheet(actions = actions, requestHideBottomSheet = {})
     }
 }

@@ -18,11 +18,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
 import com.estateslug.slug.productfilter.SortingType
 import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHead
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.blockingClickable
@@ -90,27 +91,30 @@ fun SortingTypeItem(
 }
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewSortTypeItem() {
-    val type: SortingType = SortingType.NEWEST
-    val onClick: (SortingType) -> Unit = {}
-    SortingTypeItem(
-        type = type,
-        lastSelectedType = SortingType.NEWEST,
-        onClick = onClick
-    )
+    SlugPreviewSurface {
+        val type: SortingType = SortingType.NEWEST
+        val onClick: (SortingType) -> Unit = {}
+        SortingTypeItem(
+            type = type,
+            lastSelectedType = SortingType.NEWEST,
+            onClick = onClick
+        )
+    }
 }
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewSortingTypeItemList() {
-    var lastSelected: SortingType by remember { mutableStateOf(SortingType.NEWEST) }
-    val onClick: (SortingType) -> Unit = {
-        lastSelected = it
+    SlugPreviewSurface {
+        var lastSelected: SortingType by remember { mutableStateOf(SortingType.NEWEST) }
+        val onClick: (SortingType) -> Unit = {
+            lastSelected = it
+        }
+        SortingTypeItemList(
+            lastSelected = lastSelected,
+            onClick = onClick
+        )
     }
-    SortingTypeItemList(
-        lastSelected = lastSelected,
-        onClick = onClick
-    )
 }
-

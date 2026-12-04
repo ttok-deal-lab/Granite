@@ -13,9 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.blockingClickable
@@ -62,10 +63,12 @@ fun BottomSheetHeadRedo(modifier: Modifier = Modifier, string: String, onRedoCli
 }
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewBottomSheetHead() {
-    Column(modifier = Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BottomSheetHead(string = "정렬")
-        BottomSheetHeadRedo(string = "REDO!", onRedoClick = {})
+    SlugPreviewSurface {
+        Column(modifier = Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            BottomSheetHead(string = "정렬")
+            BottomSheetHeadRedo(string = "REDO!", onRedoClick = {})
+        }
     }
 }

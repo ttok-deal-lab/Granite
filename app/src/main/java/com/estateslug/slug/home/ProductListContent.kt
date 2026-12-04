@@ -3,7 +3,10 @@ package com.estateslug.slug.home
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.estateslug.slug.R
+import com.estateslug.slug.ui.component.ProductListEmpty
 import com.estateslug.slug.ui.component.ProductListError
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.util.CursorPaginationState
 
 /**
@@ -43,4 +46,45 @@ fun ProductListContent(
             )
         }
     }
+}
+
+@Composable
+private fun PreviewProductListContent(state: CursorPaginationState<ProductItemUiModel>) {
+    SlugPreviewSurface {
+        ProductListContent(
+            paginationState = state,
+            onItemClicked = {},
+            onLoadMore = {},
+            onRetry = {},
+            emptyContent = { ProductListEmpty(stringResource(R.string.home_product_list_empty_title)) },
+        )
+    }
+}
+
+/** 첫 로딩 — 스켈레톤 */
+@LightDarkPreview
+@Composable
+private fun PreviewProductListContentLoading() {
+    PreviewProductListContent(CursorPaginationState(isInitialLoading = true))
+}
+
+/** 첫 조회 실패 — 오류와 다시 시도 */
+@LightDarkPreview
+@Composable
+private fun PreviewProductListContentError() {
+    PreviewProductListContent(CursorPaginationState(error = IllegalStateException("preview")))
+}
+
+/** 빈 목록 — 홈·검색의 빈 목록 슬롯 */
+@LightDarkPreview
+@Composable
+private fun PreviewProductListContentEmpty() {
+    PreviewProductListContent(CursorPaginationState())
+}
+
+/** 목록 — 다음 페이지를 부르는 중 */
+@LightDarkPreview
+@Composable
+private fun PreviewProductListContentList() {
+    PreviewProductListContent(CursorPaginationState(items = ProductItemUiModel.testList, isLoadingMore = true))
 }

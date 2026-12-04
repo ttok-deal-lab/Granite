@@ -22,7 +22,6 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
 import com.estateslug.slug.productfilter.AuctionStatusFilterType
@@ -31,6 +30,8 @@ import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHeadRedo
 import com.estateslug.slug.ui.component.button.basic.BasicButton
 import com.estateslug.slug.ui.component.button.basic.BasicButtonSizeType
 import com.estateslug.slug.ui.component.button.basic.BasicButtonStyle
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.theme.SlugTheme
 
 
@@ -120,19 +121,21 @@ internal fun <T : FilterOption> FilterContent(
 }
 
 
-@Preview
+@LightDarkPreview
 @Composable
 fun PreviewFilterContent() {
-    val filterName = stringResource(R.string.filter_header_auction_status) + "스트"
-    val selectedOptions: List<FilterOption> = listOf(AuctionStatusFilterType.NEW) //from viewModel
-    val options = AuctionStatusFilterType.entries
-    val onConfirmClicked = {}
-    FilterContent(
-        filterName = filterName,
-        selectedOptions = selectedOptions,
-        options = options,
-        onConfirmClicked = { onConfirmClicked() },
-        buttonText = "1,200개 매물 보기",
+    SlugPreviewSurface {
+        val filterName = stringResource(R.string.filter_header_auction_status) + "스트"
+        val selectedOptions: List<FilterOption> = listOf(AuctionStatusFilterType.NEW) //from viewModel
+        val options = AuctionStatusFilterType.entries
+        val onConfirmClicked = {}
+        FilterContent(
+            filterName = filterName,
+            selectedOptions = selectedOptions,
+            options = options,
+            onConfirmClicked = { onConfirmClicked() },
+            buttonText = "1,200개 매물 보기",
 
-        )
+            )
+    }
 }

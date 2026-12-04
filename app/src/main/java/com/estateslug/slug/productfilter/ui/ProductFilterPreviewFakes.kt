@@ -1,12 +1,19 @@
-package com.estateslug.slug.productfilter
+package com.estateslug.slug.productfilter.ui
 
+import com.estateslug.slug.productfilter.AuctionStatusFilterType
+import com.estateslug.slug.productfilter.BuildingFilterType
+import com.estateslug.slug.productfilter.Price
+import com.estateslug.slug.productfilter.ProductFilterActions
+import com.estateslug.slug.productfilter.ProductFilterState
+import com.estateslug.slug.productfilter.SortingType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * UI 테스트용 가짜 — 불린 함수와 인자를 [calls]에 순서대로 남긴다. 확정은 [filterState]에 반영하고,
+ * Preview·UI 테스트(androidTest) 공용 가짜 [ProductFilterActions]. 앱 코드에서는 쓰지 않는다.
+ * 불린 함수와 인자를 [calls]에 순서대로 남기고, 확정은 [filterState]에 반영한다.
  * 임시 개수는 [tempCount]로 고정한다(조회하지 않는다)
  */
 class FakeProductFilterActions(

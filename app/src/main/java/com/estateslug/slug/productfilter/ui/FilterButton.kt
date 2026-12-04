@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
@@ -34,6 +33,8 @@ import com.estateslug.slug.productfilter.Price
 import com.estateslug.slug.productfilter.ToggleFilterType
 import com.estateslug.slug.ui.component.image.ImageProcessor
 import com.estateslug.slug.ui.component.image.ImageResource
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.blockingClickable
@@ -153,59 +154,60 @@ fun MultiSelectTypeFilterButtonContent(
 
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewFilterButton() {
-    var isFilterSelected by remember { mutableStateOf(true) }
-    val onClick: () -> Unit = {
-        isFilterSelected = !isFilterSelected
-    }
+    SlugPreviewSurface {
+        var isFilterSelected by remember { mutableStateOf(true) }
+        val onClick: () -> Unit = {
+            isFilterSelected = !isFilterSelected
+        }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val filterOption = ToggleFilterType.VERIFIED
-            val state = FilterButtonState(
-                isFilterSelected = isFilterSelected,
-                filterOptions = listOf(filterOption),
-            )
-            FilterButton(
-                onClick = onClick,
-                state = state.copy(isFilterSelected = !isFilterSelected)
-            )
-            FilterButton(
-                onClick = onClick,
-                state = state
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val filterOption = ToggleFilterType.FINISHED_PRODUCT
-            val state = FilterButtonState(
-                isFilterSelected = isFilterSelected,
-                filterOptions = listOf(filterOption),
-            )
-            FilterButton(
-                onClick = onClick,
-                state = state.copy(isFilterSelected = !isFilterSelected),
-            )
-            FilterButton(
-                onClick = onClick,
-                state = state
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val filterOption = BuildingFilterType.APARTMENT
-            val state = FilterButtonState(
-                isFilterSelected = isFilterSelected,
-                filterOptions = listOf(filterOption, filterOption),
-            )
-            FilterButton(
-                onClick = onClick,
-                state = state.copy(!isFilterSelected),
-            )
-            FilterButton(
-                onClick = onClick,
-                state = state,
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val filterOption = ToggleFilterType.VERIFIED
+                val state = FilterButtonState(
+                    isFilterSelected = isFilterSelected,
+                    filterOptions = listOf(filterOption),
+                )
+                FilterButton(
+                    onClick = onClick,
+                    state = state.copy(isFilterSelected = !isFilterSelected)
+                )
+                FilterButton(
+                    onClick = onClick,
+                    state = state
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val filterOption = ToggleFilterType.FINISHED_PRODUCT
+                val state = FilterButtonState(
+                    isFilterSelected = isFilterSelected,
+                    filterOptions = listOf(filterOption),
+                )
+                FilterButton(
+                    onClick = onClick,
+                    state = state.copy(isFilterSelected = !isFilterSelected),
+                )
+                FilterButton(
+                    onClick = onClick,
+                    state = state
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val filterOption = BuildingFilterType.APARTMENT
+                val state = FilterButtonState(
+                    isFilterSelected = isFilterSelected,
+                    filterOptions = listOf(filterOption, filterOption),
+                )
+                FilterButton(
+                    onClick = onClick,
+                    state = state.copy(!isFilterSelected),
+                )
+                FilterButton(
+                    onClick = onClick,
+                    state = state,
+                )
+            }
         }
     }
-
 }

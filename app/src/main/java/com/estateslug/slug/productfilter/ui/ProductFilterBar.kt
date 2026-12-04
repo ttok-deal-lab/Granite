@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
 import com.estateslug.slug.productfilter.AuctionStatusFilterType
@@ -33,6 +32,8 @@ import com.estateslug.slug.productfilter.Price
 import com.estateslug.slug.productfilter.ToggleFilterType
 import com.estateslug.slug.ui.component.image.ImageProcessor
 import com.estateslug.slug.ui.component.image.ImageResource
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.component.skeleton.shimmerEffect
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
@@ -185,43 +186,119 @@ fun VerifiedProductAnnounce() {
 
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewProductFilterBar() {
-    val stateList: List<FilterButtonState> = listOf(
-        FilterButtonState(
-            isFilterSelected = true,
-            filterOption = ToggleFilterType.VERIFIED,
-        ),
-        FilterButtonState(
-            isFilterSelected = true,
-            filterOption = BuildingFilterType.APARTMENT,
-        ),
-        FilterButtonState(
-            isFilterSelected = true,
-            filterOption = AuctionStatusFilterType.NEW,
-        ),
-        FilterButtonState(
-            isFilterSelected = true,
-            filterOption = Price.Range(820_000_000, 820_000_000),
-        ),
-        FilterButtonState(
-            isFilterSelected = true,
-            filterOption = ToggleFilterType.FINISHED_PRODUCT,
-        ),
-    )
+    SlugPreviewSurface {
+        val stateList: List<FilterButtonState> = listOf(
+            FilterButtonState(
+                isFilterSelected = true,
+                filterOption = ToggleFilterType.VERIFIED,
+            ),
+            FilterButtonState(
+                isFilterSelected = true,
+                filterOption = BuildingFilterType.APARTMENT,
+            ),
+            FilterButtonState(
+                isFilterSelected = true,
+                filterOption = AuctionStatusFilterType.NEW,
+            ),
+            FilterButtonState(
+                isFilterSelected = true,
+                filterOption = Price.Range(820_000_000, 820_000_000),
+            ),
+            FilterButtonState(
+                isFilterSelected = true,
+                filterOption = ToggleFilterType.FINISHED_PRODUCT,
+            ),
+        )
 
-    val verifiedProductExist = true
-    val numberOfProduct: Long = 13894
-    val sortTypeName: String = "최신 등록순"
-    val onSortingClick: () -> Unit = { }
-    val onFilterClick: (FilterOption) -> Unit = { }
-    ProductFilterBar(
-        verifiedProductExist = verifiedProductExist,
-        numberOfProduct = numberOfProduct,
-        sortTypeName = sortTypeName,
-        stateList = stateList,
-        onSortingClick = onSortingClick,
-        onFilterClick = onFilterClick,
-        isLoading = true,
-    )
+        val verifiedProductExist = true
+        val numberOfProduct: Long = 13894
+        val sortTypeName: String = "최신 등록순"
+        val onSortingClick: () -> Unit = { }
+        val onFilterClick: (FilterOption) -> Unit = { }
+        ProductFilterBar(
+            verifiedProductExist = verifiedProductExist,
+            numberOfProduct = numberOfProduct,
+            sortTypeName = sortTypeName,
+            stateList = stateList,
+            onSortingClick = onSortingClick,
+            onFilterClick = onFilterClick,
+            isLoading = true,
+        )
+    }
+}
+
+/** 값이 나온 뒤 · 기본 칩 · 매물 없음(배너 숨김) */
+@LightDarkPreview
+@Composable
+fun PreviewProductFilterBarLoaded() {
+    SlugPreviewSurface {
+        ProductFilterBar(
+            verifiedProductExist = false,
+            numberOfProduct = 0L,
+            sortTypeName = "최신 등록 순",
+            stateList = FilterButtonState.defaultStateList,
+            onSortingClick = {},
+            onFilterClick = {},
+            isLoading = false,
+        )
+    }
+}
+
+/** 칩 줄 — 기본(아무것도 고르지 않음) */
+@LightDarkPreview
+@Composable
+fun PreviewFilterRowDefault() {
+    SlugPreviewSurface {
+        FilterRow(stateList = FilterButtonState.defaultStateList, onClick = {})
+    }
+}
+
+/** 칩 줄 — 인증·건물 2개·경매·가격·낙찰을 모두 고름 */
+@LightDarkPreview
+@Composable
+fun PreviewFilterRowSelected() {
+    SlugPreviewSurface {
+        FilterRow(
+            stateList = listOf(
+                FilterButtonState(isFilterSelected = true, filterOption = ToggleFilterType.VERIFIED),
+                FilterButtonState(
+                    isFilterSelected = true,
+                    filterOptions = listOf(BuildingFilterType.APARTMENT, BuildingFilterType.VILLA),
+                ),
+                FilterButtonState(isFilterSelected = true, filterOption = AuctionStatusFilterType.NEW),
+                FilterButtonState(isFilterSelected = true, filterOption = Price.Above(50_000_000L)),
+                FilterButtonState(isFilterSelected = true, filterOption = ToggleFilterType.FINISHED_PRODUCT),
+            ),
+            onClick = {},
+        )
+    }
+}
+
+/** 상품 수·정렬 줄 — 조회 중(자리표시) */
+@LightDarkPreview
+@Composable
+fun PreviewCountAndSortLoading() {
+    SlugPreviewSurface {
+        CountAndSort(isLoading = true, numberOfProduct = 0L, sortTypeName = "최신 등록 순", onSortingClick = {})
+    }
+}
+
+/** 상품 수·정렬 줄 — 값(상한 표기 '9,999+') */
+@LightDarkPreview
+@Composable
+fun PreviewCountAndSortValue() {
+    SlugPreviewSurface {
+        CountAndSort(isLoading = false, numberOfProduct = 13_894L, sortTypeName = "가격 낮은 순", onSortingClick = {})
+    }
+}
+
+/** 인증매물 안내 배너 */
+@LightDarkPreview
+@Composable
+fun PreviewVerifiedProductAnnounce() {
+    SlugPreviewSurface {
+        VerifiedProductAnnounce()
+    }
 }

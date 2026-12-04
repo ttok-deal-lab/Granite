@@ -6,17 +6,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
 import com.estateslug.slug.productfilter.Price
@@ -37,6 +35,8 @@ import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHead
 import com.estateslug.slug.ui.component.button.basic.BasicButton
 import com.estateslug.slug.ui.component.button.basic.BasicButtonSizeType
 import com.estateslug.slug.ui.component.button.basic.BasicButtonStyle
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.component.slider.SlugRangeSlider
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
@@ -168,7 +168,7 @@ fun <T : Price> PriceRangeFilter(
 }
 
 
-@Preview
+@LightDarkPreview
 @Composable
 fun PreviewPriceRangeFilter() {
 
@@ -195,5 +195,22 @@ fun PreviewPriceRangeFilter() {
                 onConfirmClicked = { }
             )
         }
+    }
+}
+
+/** 임시 개수 조회 중 — 버튼에 스피너 */
+@LightDarkPreview
+@Composable
+fun PreviewPriceRangeFilterLoading() {
+    SlugPreviewSurface {
+        PriceRangeFilter(
+            valueOfItem = 1_234L,
+            minValue = PriceFilterSpec.MIN_PRICE,
+            maxValue = PriceFilterSpec.MAX_PRICE,
+            price = Price.Range(30_000_000L, 120_000_000L),
+            onRangeChanged = {},
+            onConfirmClicked = {},
+            isLoading = true,
+        )
     }
 }

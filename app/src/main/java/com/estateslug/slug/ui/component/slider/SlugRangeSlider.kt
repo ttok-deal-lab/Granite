@@ -35,10 +35,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.theme.Black200
 import com.estateslug.slug.ui.theme.SlugTheme
 
@@ -234,20 +235,21 @@ private fun InActiveTrack(
 
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewSlugRangeSlider() {
-    Surface {
-        Column(
-            modifier = Modifier
-                .padding(top = 40.dp)
-        ) {
-            var text by remember { mutableStateOf("0..1") }
-            SlugRangeSlider(modifier = Modifier.fillMaxWidth()) {
-                text = it.toString()
-                Log.d("value", "PreviewSlugRangeSlider: $it")
+    SlugPreviewSurface {
+        Surface {
+            Column(
+                modifier = Modifier
+                    .padding(top = 40.dp)
+            ) {
+                var text by remember { mutableStateOf("0..1") }
+                SlugRangeSlider(modifier = Modifier.fillMaxWidth()) {
+                    text = it.toString()
+                    Log.d("value", "PreviewSlugRangeSlider: $it")
+                }
+                Text(text = text)
             }
-            Text(text = text)
         }
     }
-
 }

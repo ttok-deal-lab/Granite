@@ -17,8 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.estateslug.slug.ui.component.preview.LightDarkPreview
+import com.estateslug.slug.ui.component.preview.SlugPreviewSurface
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
 import com.estateslug.slug.util.blockingClickable
@@ -56,14 +57,16 @@ fun FilterChip(
 }
 
 @Composable
-@Preview
+@LightDarkPreview
 fun PreviewFilterChip() {
-    var isSelected by remember { mutableStateOf(false) }
-    var isSelected2 by remember { mutableStateOf(true) }
-    Surface(color = SlugTheme.colors.surfaceRaised) {
-        Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilterChip("아파트", isSelected, { isSelected = !isSelected })
-            FilterChip("아파트", isSelected2, { isSelected2 = !isSelected2 })
+    SlugPreviewSurface {
+        var isSelected by remember { mutableStateOf(false) }
+        var isSelected2 by remember { mutableStateOf(true) }
+        Surface(color = SlugTheme.colors.surfaceRaised) {
+            Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FilterChip("아파트", isSelected, { isSelected = !isSelected })
+                FilterChip("아파트", isSelected2, { isSelected2 = !isSelected2 })
+            }
         }
     }
 }
