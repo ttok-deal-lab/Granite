@@ -28,8 +28,8 @@ class ProductFilterController(
     /** 개수 조회 — { q -> remoteSearchRepository.getProductListByCursor("", q).map { it.totalCount } } */
     fetchCount: suspend (SearchQuery) -> Result<Long>,
     /**
-     * VM의 numberOfProduct.value — 시트를 열 때 임시 개수 초기값. VM은 목록을 다시 부르는 동안 이 값을 0으로
-     * 비우지 않는다(직전 확정 총계 유지) — 비우면 재조회 중에 연 시트가 '0개 매물보기'를 띄운다
+     * 목록 총계([FilteredListLoader.numberOfProduct]의 값) — 시트를 열 때 임시 개수 초기값. 목록을 다시 부르는 동안
+     * 이 값을 0으로 비우지 않는다(직전 확정 총계 유지) — 비우면 재조회 중에 연 시트가 '0개 매물보기'를 띄운다
      */
     private val currentTotalCount: () -> Long,
     tempCountDelayMillis: Long = TempProductCounter.DEFAULT_DELAY_MILLIS,
@@ -45,7 +45,7 @@ class ProductFilterController(
 
     private val _appliedQuery = MutableStateFlow(initialQuery)
 
-    /** 목록 조회용 확정 쿼리(구 _queryState). VM은 [listLoadRequests]로 받는다 */
+    /** 목록 조회용 확정 쿼리(구 _queryState). 목록 조회([FilteredListLoader])는 [listLoadRequests]로 받는다 */
     val appliedQuery: StateFlow<SearchQuery> = _appliedQuery.asStateFlow()
 
     // 버퍼가 있는 채널 — 수집기가 아직 구독하지 않았거나 앞 조회 중이어도 신호를 잃지 않는다(연타는 하나로 합친다)
@@ -119,7 +119,7 @@ class ProductFilterController(
     }
 
     /**
-     * 목록 첫 페이지를 부를 쿼리. VM은 이 흐름 하나를 collectLatest로 받아 조회한다 —
+     * 목록 첫 페이지를 부를 쿼리. [FilteredListLoader]가 이 흐름 하나를 collectLatest로 받아 조회한다 —
      * 확정 쿼리 변경과 '다시 시도'를 따로 띄우면 둘이 동시에 돌아 늦게 끝난 쪽이 목록을 덮어쓴다.
      * 한 수집기를 지나므로 새 요청이 앞 조회를 취소한다(재시도 연타도 겹치지 않고 다시 시작).
      * - 확정 쿼리 변경: [LIST_DEBOUNCE_MILLIS] debounce 뒤, 직전에 낸 쿼리와 같으면 생략(기존 distinctUntilChanged)
@@ -134,7 +134,7 @@ class ProductFilterController(
         ).onEach { lastRequested = it }
     }
 
-    /** VM 수집기가 첫 페이지 로드 뒤 부른다 — 확정 총계를 임시 개수에 반영(시트에서 임시 선택 중이면 무시) */
+    /** [FilteredListLoader]가 첫 페이지 로드 뒤 부른다 — 확정 총계를 임시 개수에 반영(시트에서 임시 선택 중이면 무시) */
     fun onTotalCountLoaded(total: Long) {
         tempCounter.setCount(total)
     }
