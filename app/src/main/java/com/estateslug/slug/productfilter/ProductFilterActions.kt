@@ -36,19 +36,17 @@ interface ProductFilterActions {
 
 /**
  * 칩 클릭 분기(홈 HomeRoute·검색 SearchResultRoute 공통). 인증·낙찰은 바로 토글하고,
- * 건물·경매·가격은 해당 시트를 여는 람다만 부른다. 시트를 여는 방법은 화면마다 다르므로 호출부가 넘긴다.
+ * 건물·경매·가격은 [openSheet]에 해당 시트 종류를 넘긴다. 시트를 여는 방법은 화면마다 다르므로 호출부가 넘긴다.
  */
 fun ProductFilterActions.onFilterOptionClick(
     option: FilterOption,
-    openBuildingTypeSheet: () -> Unit,
-    openAuctionStateSheet: () -> Unit,
-    openPriceRangeSheet: () -> Unit,
+    openSheet: (ProductFilterSheet) -> Unit,
 ) {
     when (option) {
         ToggleFilterType.VERIFIED -> changeVerifiedSelected()
         ToggleFilterType.FINISHED_PRODUCT -> changeFinishedSelected()
-        is BuildingFilterType -> openBuildingTypeSheet()
-        is AuctionStatusFilterType -> openAuctionStateSheet()
-        is Price -> openPriceRangeSheet()
+        is BuildingFilterType -> openSheet(ProductFilterSheet.BuildingType)
+        is AuctionStatusFilterType -> openSheet(ProductFilterSheet.AuctionState)
+        is Price -> openSheet(ProductFilterSheet.PriceRange)
     }
 }

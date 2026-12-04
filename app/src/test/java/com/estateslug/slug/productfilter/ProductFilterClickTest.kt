@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * 칩 클릭 분기 — 홈 HomeRoute·검색 SearchResultRoute의 when을 대체한 [onFilterOptionClick]이
- * 인증·낙찰은 토글만, 건물·경매·가격은 맞는 시트 열기 람다만 1회 부르는지 고정한다.
+ * 인증·낙찰은 토글만, 건물·경매·가격은 맞는 시트 종류로 시트 열기를 1회 부르는지 고정한다.
  */
 class ProductFilterClickTest {
 
@@ -64,14 +64,12 @@ class ProductFilterClickTest {
         }
     }
 
-    /** 액션 호출과 시트 열기 람다 호출을 한 목록에 모아 돌려준다 */
+    /** 액션 호출과 시트 열기 호출을 한 목록에 모아 돌려준다. 시트 열기는 "open<시트 종류>Sheet"로 남긴다 */
     private fun click(option: FilterOption): List<String> {
         val actions = RecordingActions()
         actions.onFilterOptionClick(
             option = option,
-            openBuildingTypeSheet = { actions.calls += "openBuildingTypeSheet" },
-            openAuctionStateSheet = { actions.calls += "openAuctionStateSheet" },
-            openPriceRangeSheet = { actions.calls += "openPriceRangeSheet" },
+            openSheet = { sheet -> actions.calls += "open${sheet}Sheet" },
         )
         return actions.calls
     }

@@ -50,12 +50,7 @@ fun SearchResultRoute(
         onLoadMore = { viewModel.loadMore() },
         onRetryInitialLoad = { viewModel.retryInitialLoad() },
         onFilterClick = { filterOption ->
-            viewModel.filter.onFilterOptionClick(
-                option = filterOption,
-                openBuildingTypeSheet = { onShowBottomSheet(ProductFilterSheet.BuildingType) },
-                openAuctionStateSheet = { onShowBottomSheet(ProductFilterSheet.AuctionState) },
-                openPriceRangeSheet = { onShowBottomSheet(ProductFilterSheet.PriceRange) },
-            )
+            viewModel.filter.onFilterOptionClick(filterOption, onShowBottomSheet)
         },
         onSortingClick = { onShowBottomSheet(ProductFilterSheet.Sorting) }
     )

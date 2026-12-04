@@ -58,12 +58,7 @@ internal fun HomeRoute(
         mainViewModel.requestToShowBottomSheet(HomeBottomSheetType.Filter(sheet))
     }
     val onFilterClick: (FilterOption) -> Unit = { option ->
-        homeViewModel.filter.onFilterOptionClick(
-            option = option,
-            openBuildingTypeSheet = { openFilterSheet(ProductFilterSheet.BuildingType) },
-            openAuctionStateSheet = { openFilterSheet(ProductFilterSheet.AuctionState) },
-            openPriceRangeSheet = { openFilterSheet(ProductFilterSheet.PriceRange) },
-        )
+        homeViewModel.filter.onFilterOptionClick(option, openFilterSheet)
     }
     val onSortingClick: () -> Unit = { openFilterSheet(ProductFilterSheet.Sorting) }
     HomeScreen(
