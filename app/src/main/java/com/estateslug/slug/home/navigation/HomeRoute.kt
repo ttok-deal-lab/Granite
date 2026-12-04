@@ -38,7 +38,7 @@ internal fun HomeRoute(
     val subLocation: Location.LocationSub by homeViewModel.selectedSubLocation.collectAsStateWithLifecycle()
 
     val paginationState by homeViewModel.paginationState.collectAsStateWithLifecycle()
-    val stateList: List<FilterButtonState> by homeViewModel.filter.buttonStates.collectAsStateWithLifecycle()
+    val stateList: List<FilterButtonState> by homeViewModel.filterButtonStates.collectAsStateWithLifecycle()
 
     val sectionName by
     remember { derivedStateOf { "${mainLocation.getShortLocationString()} ${subLocation.getLocationString()}" } }

@@ -34,7 +34,7 @@ fun SearchResultRoute(
 ) {
     val numberOfProduct by viewModel.numberOfProduct.collectAsStateWithLifecycle()
     val hasProducts by viewModel.hasProducts.collectAsStateWithLifecycle()
-    val stateList by viewModel.filter.buttonStates.collectAsStateWithLifecycle()
+    val stateList by viewModel.filterButtonStates.collectAsStateWithLifecycle()
     val filterState by viewModel.filter.filterState.collectAsStateWithLifecycle()
     val paginationState by viewModel.paginationState.collectAsStateWithLifecycle()
 

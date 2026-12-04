@@ -8,6 +8,8 @@ import com.estateslug.slug.data.network.search.RemoteSearchRepository
 import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.home.ProductItemUiModel
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.ProductFilterActions
 import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
@@ -64,9 +66,9 @@ class SearchViewModel @Inject constructor(
     /**
      * 필터·정렬·바텀시트 임시 개수. 검색어를 확정하기 전에는 목록을 부르지 않으므로 처음 확정 쿼리는 쓰이지 않는다 —
      * 확정할 때 입력값을 trim한 키워드 위에 현재 필터를 얹어 다시 만든다(필터 변경도 같다).
-     * 칩·바텀시트는 이 컨트롤러를 직접 읽고 부른다(VM에 위임 함수를 두지 않음)
+     * 컨트롤러는 VM 안에만 두고, 화면에는 [filter]와 [filterButtonStates]만 내보낸다
      */
-    val filter = ProductFilterController(
+    private val filterController = ProductFilterController(
         scope = viewModelScope,
         initialQuery = SearchQuery(),
         baseQuery = { SearchQuery(keyword = _searchKeyword.value.trim().ifBlank { "unknown" }) },
@@ -76,6 +78,12 @@ class SearchViewModel @Inject constructor(
         currentTotalCount = { _numberOfProduct.value },
     )
 
+    /** 칩·바텀시트가 읽고 부르는 필터 계약 — 컨트롤러 전용 함수(refresh·reloadNow 등)는 화면에서 부를 수 없다 */
+    val filter: ProductFilterActions = filterController
+
+    /** 필터 칩 5개 */
+    val filterButtonStates: StateFlow<List<FilterButtonState>> = filterController.buttonStates
+
     private val _paginationState = MutableStateFlow(CursorPaginationState<ProductItemUiModel>())
     val paginationState: StateFlow<CursorPaginationState<ProductItemUiModel>> =
         _paginationState.asStateFlow()
@@ -84,7 +92,7 @@ class SearchViewModel @Inject constructor(
      * 지금 목록을 불러온 쿼리. 다음 페이지도 이 쿼리로 부른다 — 확정 쿼리는 재조회보다 250ms 먼저 바뀌므로,
      * 그사이 loadMore가 확정 쿼리를 읽으면 새 쿼리에 옛 목록의 커서를 붙여 보낸다
      */
-    private var listQuery: SearchQuery = filter.appliedQuery.value
+    private var listQuery: SearchQuery = filterController.appliedQuery.value
 
     private val paginator = CursorPaginator(
         state = _paginationState,
@@ -113,7 +121,7 @@ class SearchViewModel @Inject constructor(
 
     /** 쿼리 변경과 같은 수집기로 다시 부른다 — 따로 띄우면 쿼리 변경 조회와 겹쳐 늦게 끝난 쪽이 덮어쓴다 */
     fun retryInitialLoad() {
-        filter.reloadNow()
+        filterController.reloadNow()
     }
 
     /**
@@ -131,7 +139,7 @@ class SearchViewModel @Inject constructor(
         val totalCount = _paginationState.value.totalCount
         _numberOfProduct.emit(totalCount)
         if (result == LoadResult.LOADED) _hasProducts.value = totalCount > 0
-        filter.onTotalCountLoaded(totalCount)
+        filterController.onTotalCountLoaded(totalCount)
     }
 
     /**
@@ -143,12 +151,12 @@ class SearchViewModel @Inject constructor(
     private fun confirmSearch(keyword: String) {
         setInputKeyword(keyword)
         savedStateHandle[KEY_CONFIRMED_KEYWORD] = keyword
-        filter.refresh()
+        filterController.refresh()
         paginator.showInitialLoading()
-        filter.reloadNow()
+        filterController.reloadNow()
         if (listLoadJob == null) {
             listLoadJob = viewModelScope.launch {
-                filter.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
+                filterController.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
             }
         }
     }
@@ -209,7 +217,7 @@ class SearchViewModel @Inject constructor(
             // 넘어가지 않는다(F09) — 위에서 키워드를 갱신했으므로 currentQuery()는 본 조회 쿼리와 같다
             remoteSearchRepository.getProductListByCursor(
                 nextCursor = "",
-                query = filter.currentQuery()
+                query = filterController.currentQuery()
             ).onSuccess { result ->
                 if (result.totalCount > 0) {
                     confirmSearch(trimmed)

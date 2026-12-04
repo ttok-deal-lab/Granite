@@ -10,6 +10,8 @@ import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
 import com.estateslug.slug.home.bottomsheet.location.Location
 import com.estateslug.slug.home.bottomsheet.location.Location.Companion.toRegion
+import com.estateslug.slug.productfilter.FilterButtonState
+import com.estateslug.slug.productfilter.ProductFilterActions
 import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
@@ -60,9 +62,9 @@ class HomeViewModel @Inject constructor(
     /**
      * 필터·정렬·바텀시트 임시 개수. 첫 조회는 SearchQuery()(district "unkwon"),
      * 필터·지역을 바꾼 뒤부터는 지역이 들어간 기본 조건 위에 현재 필터를 얹는다.
-     * 칩·바텀시트는 이 컨트롤러를 직접 읽고 부른다(VM에 위임 함수를 두지 않음)
+     * 컨트롤러는 VM 안에만 두고, 화면에는 [filter]와 [filterButtonStates]만 내보낸다
      */
-    val filter = ProductFilterController(
+    private val filterController = ProductFilterController(
         scope = viewModelScope,
         initialQuery = SearchQuery(),
         baseQuery = {
@@ -78,6 +80,12 @@ class HomeViewModel @Inject constructor(
         currentTotalCount = { _numberOfProduct.value },
     )
 
+    /** 칩·바텀시트가 읽고 부르는 필터 계약 — 컨트롤러 전용 함수(refresh·reloadNow 등)는 화면에서 부를 수 없다 */
+    val filter: ProductFilterActions = filterController
+
+    /** 필터 칩 5개 */
+    val filterButtonStates: StateFlow<List<FilterButtonState>> = filterController.buttonStates
+
     // raw 상태는 서버 진실 그대로 두고(스마트 리프레시 hasSameData 비오염),
     // 관심 오버레이는 방출 시점에 병합한다
     private val _paginationState = MutableStateFlow(CursorPaginationState<ProductItemUiModel>())
@@ -90,7 +98,7 @@ class HomeViewModel @Inject constructor(
      * 지금 목록을 불러온 쿼리. 다음 페이지도 이 쿼리로 부른다 — 확정 쿼리는 재조회보다 250ms 먼저 바뀌므로,
      * 그사이 loadMore가 확정 쿼리를 읽으면 새 쿼리에 옛 목록의 커서를 붙여 보낸다
      */
-    private var listQuery: SearchQuery = filter.appliedQuery.value
+    private var listQuery: SearchQuery = filterController.appliedQuery.value
 
     private val paginator = CursorPaginator(
         state = _paginationState,
@@ -108,7 +116,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            filter.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
+            filterController.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
         }
         viewModelScope.launch {
             // raw 상태도 변경 이벤트로 함께 패치한다 — 오버레이만 믿으면 다른 화면의 fetch가
@@ -130,7 +138,7 @@ class HomeViewModel @Inject constructor(
 
     /** 쿼리 변경과 같은 수집기로 다시 부른다 — 따로 띄우면 쿼리 변경 조회와 겹쳐 늦게 끝난 쪽이 덮어쓴다 */
     fun retryInitialLoad() {
-        filter.reloadNow()
+        filterController.reloadNow()
     }
 
     /**
@@ -148,7 +156,7 @@ class HomeViewModel @Inject constructor(
         val totalCount = _paginationState.value.totalCount
         _numberOfProduct.emit(totalCount)
         if (result == LoadResult.LOADED) _hasProducts.value = totalCount > 0
-        filter.onTotalCountLoaded(totalCount)
+        filterController.onTotalCountLoaded(totalCount)
     }
 
     //HOME location
@@ -160,7 +168,7 @@ class HomeViewModel @Inject constructor(
         _selectedSubLocation.update { subLocation }
 
         //TODO : filter초기화
-        filter.refresh()
+        filterController.refresh()
     }
     //HOME location
 }

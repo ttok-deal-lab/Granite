@@ -43,7 +43,7 @@ interface FilterDriver {
 }
 
 class HomeFilterDriver(private val viewModel: HomeViewModel) : FilterDriver {
-    override val buttonStates: List<FilterButtonState> get() = viewModel.filter.buttonStates.value
+    override val buttonStates: List<FilterButtonState> get() = viewModel.filterButtonStates.value
     override val tempCount: Long get() = viewModel.filter.tempProductSize.value
     override val isTempLoading: Boolean get() = viewModel.filter.isTempCountLoading.value
     override val numberOfProduct: Long get() = viewModel.numberOfProduct.value
@@ -62,7 +62,7 @@ class HomeFilterDriver(private val viewModel: HomeViewModel) : FilterDriver {
 }
 
 class SearchFilterDriver(private val viewModel: SearchViewModel) : FilterDriver {
-    override val buttonStates: List<FilterButtonState> get() = viewModel.filter.buttonStates.value
+    override val buttonStates: List<FilterButtonState> get() = viewModel.filterButtonStates.value
     override val tempCount: Long get() = viewModel.filter.tempProductSize.value
     override val isTempLoading: Boolean get() = viewModel.filter.isTempCountLoading.value
     override val numberOfProduct: Long get() = viewModel.numberOfProduct.value
