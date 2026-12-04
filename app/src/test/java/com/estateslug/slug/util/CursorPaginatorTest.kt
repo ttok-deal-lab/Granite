@@ -116,6 +116,47 @@ class CursorPaginatorTest {
     }
 
     @Test
+    fun `refresh가 조회 중에 취소되면 오류 없이 새로고침 중만 끄고 목록은 둔다`() = runTest {
+        val pages = GatedPages()
+        val state = MutableStateFlow(CursorPaginationState<String>())
+        val paginator = paginator(pages, state)
+        loaded(pages, state, paginator)
+
+        pages.next()
+        val job = launch { paginator.refresh() }
+        runCurrent()
+        assertTrue(state.value.isRefreshing)
+
+        job.cancel()
+        runCurrent()
+
+        assertTrue(job.isCancelled)
+        assertFalse(state.value.isRefreshing)
+        assertNull(state.value.error)
+        assertEquals(listOf("a1"), state.value.items)
+    }
+
+    @Test
+    fun `조회 함수가 취소를 삼키고 값을 돌려줘도 취소된 refresh는 새로고침 중만 끄고 목록을 바꾸지 않는다`() = runTest {
+        val pages = GatedPages(ignoreCancellation = true)
+        val state = MutableStateFlow(CursorPaginationState<String>())
+        val paginator = paginator(pages, state)
+        loaded(pages, state, paginator)
+
+        val gate = pages.next()
+        val job = launch { paginator.refresh() }
+        runCurrent()
+        job.cancel()
+        gate.complete(page("stale"))
+        runCurrent()
+
+        assertTrue(job.isCancelled)
+        assertFalse(state.value.isRefreshing)
+        assertNull(state.value.error)
+        assertEquals(listOf("a1"), state.value.items)
+    }
+
+    @Test
     fun `조회 실패는 여전히 오류 상태로 남긴다`() = runTest {
         val pages = GatedPages()
         val state = MutableStateFlow(CursorPaginationState<String>())

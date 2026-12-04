@@ -97,7 +97,11 @@ class CursorPaginator<T>(
             if (replaced) generation++
             true
         } catch (e: Exception) {
-            rethrowIfCancelled(e)
+            if (e is CancellationException && !currentCoroutineContext().isActive) {
+                // 취소는 오류가 아니다 — 같은 목록이면 '새로고침 중'만 끄고 취소를 이어 던진다(안 끄면 표시가 남는다)
+                if (started == generation) state.update { it.copy(isRefreshing = false) }
+                throw e
+            }
             if (started != generation) return false
             state.update { it.copy(isRefreshing = false, error = e) }
             false
