@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
  */
 class ProductFilterController(
     scope: CoroutineScope,
-    /** 첫 목록 조회 쿼리 — 홈 SearchQuery(), 검색 SearchQuery(keyword = 키워드.ifBlank { "unknown" }) (현행 값 그대로) */
+    /** 처음 확정 쿼리 — 홈 SearchQuery()(첫 목록 조회), 검색 SearchQuery()(검색어를 확정할 때 refresh로 다시 만드므로 쓰이지 않음) */
     initialQuery: SearchQuery,
     /** 화면별 기본 조건. 홈: SearchQuery(keyword="unknown", region, district), 검색: SearchQuery(keyword=입력값.trim().ifBlank{"unknown"}) */
     private val baseQuery: () -> SearchQuery,

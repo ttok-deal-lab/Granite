@@ -3,14 +3,12 @@ package com.estateslug.slug.search
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.estateslug.slug.data.local.search.RecentSearchRepository
 import com.estateslug.slug.data.network.search.RemoteSearchRepository
 import com.estateslug.slug.data.network.search.SearchQuery
 import com.estateslug.slug.home.ProductItemUiModel
 import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
 import com.estateslug.slug.productfilter.ProductFilterController
-import com.estateslug.slug.search.navigation.RouteSearchResult
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,16 +26,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val remoteSearchRepository: RemoteSearchRepository,
     private val recentSearchRepository: RecentSearchRepository,
 ) : ViewModel() {
 
-    private val route: RouteSearchResult? = runCatching {
-        savedStateHandle.toRoute<RouteSearchResult>()
-    }.getOrNull()
-
-    private val _searchKeyword = MutableStateFlow(route?.keyword?.trim() ?: "")
+    // Activity 범위 VM이라 핸들에 내비게이션 인자(RouteSearchResult)가 없다 — 입력값·확정 검색어는 직접 남긴다(F24)
+    private val _searchKeyword = MutableStateFlow(savedStateHandle.get<String>(KEY_INPUT_KEYWORD).orEmpty())
     val searchKeyword = _searchKeyword.asStateFlow()
 
     val recentSearches: StateFlow<List<String>> =
@@ -66,13 +61,13 @@ class SearchViewModel @Inject constructor(
     val hasProducts: StateFlow<Boolean> = _hasProducts.asStateFlow()
 
     /**
-     * 필터·정렬·바텀시트 임시 개수. 첫 조회 키워드는 trim 없이 ifBlank,
-     * 검색어 확정·필터 변경 뒤에는 입력값을 trim한 키워드 위에 현재 필터를 얹는다.
+     * 필터·정렬·바텀시트 임시 개수. 검색어를 확정하기 전에는 목록을 부르지 않으므로 처음 확정 쿼리는 쓰이지 않는다 —
+     * 확정할 때 입력값을 trim한 키워드 위에 현재 필터를 얹어 다시 만든다(필터 변경도 같다).
      * 칩·바텀시트는 이 컨트롤러를 직접 읽고 부른다(VM에 위임 함수를 두지 않음)
      */
     val filter = ProductFilterController(
         scope = viewModelScope,
-        initialQuery = SearchQuery(keyword = _searchKeyword.value.ifBlank { "unknown" }),
+        initialQuery = SearchQuery(),
         baseQuery = { SearchQuery(keyword = _searchKeyword.value.trim().ifBlank { "unknown" }) },
         fetchCount = { query ->
             remoteSearchRepository.getProductListByCursor("", query).map { it.totalCount }
@@ -102,10 +97,13 @@ class SearchViewModel @Inject constructor(
         }
     )
 
+    /** 목록 조회 수집기. 검색어를 처음 확정할 때 띄운다 — 그 전(최근 검색어 화면)에는 목록을 부르지 않는다(F19) */
+    private var listLoadJob: Job? = null
+
     init {
-        viewModelScope.launch {
-            filter.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
-        }
+        // 프로세스가 죽었다 살아나 결과 화면이 복원되면 확정 검색어로 다시 검색한다 — 안 하면 목록이 영영 비어 있다(F24).
+        // 필터·정렬 선택은 남기지 않으므로 기본 필터로 다시 조회한다
+        savedStateHandle.get<String>(KEY_CONFIRMED_KEYWORD)?.let { confirmSearch(it) }
     }
 
     fun loadMore() {
@@ -133,12 +131,38 @@ class SearchViewModel @Inject constructor(
         filter.onTotalCountLoaded(totalCount)
     }
 
+    /**
+     * 검색어 확정 — 목록 조회는 여기서부터 한다. 확정 쿼리(입력값 + 현재 필터)를 다시 만들고 debounce 없이 부른다.
+     * 결과 화면이 첫 조회 전에 '결과 없음'을 잠깐 그리지 않게 바로 로딩 상태로 바꾼다 — 같은 검색어를 다시 확정해
+     * 확정 쿼리가 그대로여도 reloadNow는 늘 조회하므로 로딩 상태에 머물지 않는다.
+     * 확정 검색어는 SavedStateHandle에 남겨 프로세스 복원 때 다시 검색한다
+     */
+    private fun confirmSearch(keyword: String) {
+        setInputKeyword(keyword)
+        savedStateHandle[KEY_CONFIRMED_KEYWORD] = keyword
+        filter.refresh()
+        paginator.showInitialLoading()
+        filter.reloadNow()
+        if (listLoadJob == null) {
+            listLoadJob = viewModelScope.launch {
+                filter.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
+            }
+        }
+    }
+
+    private fun setInputKeyword(keyword: String) {
+        _searchKeyword.value = keyword
+        savedStateHandle[KEY_INPUT_KEYWORD] = keyword
+    }
+
     private var autoCompleteJob: Job? = null
 
     fun updateSearchKeyword(keyword: String) {
         // singleLine TextField도 붙여넣기·IME 경로로 개행이 섞여 들어올 수 있음 — 쿼리에 실리면 서버가 400 반환
         val cleaned = keyword.filterNot { it == '\n' || it == '\r' }
-        _searchKeyword.update { cleaned }
+        setInputKeyword(cleaned)
+        // 검색어를 고치면 최근 검색어 화면으로 돌아간다 — 그 화면이 복원될 때 지난 결과를 다시 부르지 않게 확정 검색어를 지운다
+        savedStateHandle.remove<String>(KEY_CONFIRMED_KEYWORD)
         _isSearchResultEmpty.value = false
         autoCompleteJob?.cancel()
         if (cleaned.isNotEmpty()) {
@@ -156,8 +180,7 @@ class SearchViewModel @Inject constructor(
             val trimmed = keyword.trim()
             if (trimmed.isBlank()) return@launch
             addToRecentSearches(trimmed)
-            _searchKeyword.update { trimmed }
-            filter.refresh()
+            confirmSearch(trimmed)
         }
     }
 
@@ -174,7 +197,7 @@ class SearchViewModel @Inject constructor(
             _isSearchLoading.value = true
             _isSearchResultEmpty.value = false
             addToRecentSearches(trimmed)
-            _searchKeyword.update { trimmed }
+            setInputKeyword(trimmed)
 
             // 검색어를 바꿔도 켜 둔 필터는 유지한다. 사전 확인도 그 필터로 해야 본 조회가 0건인 결과 화면으로
             // 넘어가지 않는다(F09) — 위에서 키워드를 갱신했으므로 currentQuery()는 본 조회 쿼리와 같다
@@ -183,7 +206,7 @@ class SearchViewModel @Inject constructor(
                 query = filter.currentQuery()
             ).onSuccess { result ->
                 if (result.totalCount > 0) {
-                    filter.refresh()
+                    confirmSearch(trimmed)
                     onHasResult()
                 } else {
                     _isSearchResultEmpty.value = true
@@ -197,7 +220,8 @@ class SearchViewModel @Inject constructor(
     }
 
     fun clearSearchKeyword() {
-        _searchKeyword.update { "" }
+        setInputKeyword("")
+        savedStateHandle.remove<String>(KEY_CONFIRMED_KEYWORD)
         _autoCompleteResults.update { emptyList() }
     }
 
@@ -221,5 +245,10 @@ class SearchViewModel @Inject constructor(
         remoteSearchRepository.searchAutoComplete(keyword)
             .onSuccess { results -> _autoCompleteResults.update { results } }
             .onFailure { _autoCompleteResults.update { emptyList() } }
+    }
+
+    private companion object {
+        const val KEY_INPUT_KEYWORD = "searchInputKeyword"
+        const val KEY_CONFIRMED_KEYWORD = "searchConfirmedKeyword"
     }
 }

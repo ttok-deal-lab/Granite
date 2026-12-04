@@ -29,6 +29,7 @@ import org.junit.Test
  * 검색 결과 필터 동작 특성화(현행 고정). 필터 공통화 리팩터 전후로 서버 요청·칩·임시 개수·타이밍이 같아야 한다.
  *
  * - 검색 쿼리는 region=ALL, district="unkwon"(SearchQuery 기본값) 그대로 나간다.
+ * - 검색어를 확정(search·searchWithCheck 성공)하기 전에는 목록을 부르지 않는다(F19). 확정하면 debounce 없이 바로 부른다.
  * - 이 파일은 리팩터 동안 바꾸지 않는다(타입 이동에 따른 import 줄만 예외). 필터 API가 바뀌면 testutil/FilterDrivers.kt만 고친다.
  * - '[현행 버그 고정]' 사례는 결함 수정 커밋에서만 기대값을 뒤집는다.
  */
@@ -42,14 +43,14 @@ class SearchViewModelFilterCharacterizationTest {
     private val repository = createRemoteSearchRepository(service)
     private val recentSearchRepository = FakeRecentSearchRepository()
 
-    /** 빈 SavedStateHandle — toRoute 실패를 runCatching이 잡아 route=null(키워드 없이 연 검색 화면과 같음) */
-    private fun createViewModel() = SearchViewModel(
-        savedStateHandle = SavedStateHandle(),
+    /** 빈 SavedStateHandle — 처음 연 검색 화면(최근 검색어 화면)과 같다 */
+    private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = SearchViewModel(
+        savedStateHandle = savedStateHandle,
         remoteSearchRepository = repository,
         recentSearchRepository = recentSearchRepository,
     )
 
-    /** 첫 조회까지 끝낸 검색 화면. 요청 기록은 비운다 */
+    /** 생성 직후 할 일까지 끝낸 검색 화면(검색어 확정 전). 요청 기록은 비운다 */
     private fun TestScope.settledSearch(): Pair<SearchViewModel, SearchFilterDriver> {
         val viewModel = createViewModel()
         advanceUntilIdle()
@@ -58,23 +59,39 @@ class SearchViewModelFilterCharacterizationTest {
     }
 
     @Test
-    fun `1 빈 핸들로 생성하면 251ms 뒤 keyword unknown 전체 조회가 1건 나간다(F19 현행)`() =
+    fun `1 검색어를 확정하기 전에는 생성·입력·필터 변경으로 목록을 부르지 않는다(F19 수정)`() =
         runTest(mainDispatcherRule.dispatcher) {
-            createViewModel()
-
-            advanceTimeBy(249)
+            val viewModel = createViewModel()
+            val driver = SearchFilterDriver(viewModel)
+            advanceUntilIdle()
             assertEquals(emptyList<SearchCall>(), service.calls)
 
-            advanceTimeBy(2)
+            viewModel.updateSearchKeyword("강남")
+            driver.toggleVerified()
+            advanceUntilIdle()
+
+            assertEquals(emptyList<SearchCall>(), service.calls)
+            assertEquals(listOf("강남"), service.autoCompleteCalls)
+        }
+
+    @Test
+    fun `1-2 search로 확정하면 debounce 없이 trim한 키워드와 현재 필터로 첫 요청이 1건 나간다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = settledSearch()
+            driver.toggleVerified()
+
+            viewModel.search(" 강남 ")
+            runCurrent()
+
             assertEquals(
                 listOf(
                     SearchCall(
-                        keyword = "unknown",
+                        keyword = "강남",
                         region = Region.ALL,
                         district = "unkwon",
                         buildType = "ALL",
                         auctionFailCount = "ALL",
-                        verificationStatus = "ALL",
+                        verificationStatus = "VERIFIED",
                         minimumPrice = -1L,
                         maximumPrice = -1L,
                         nextCursor = "unknown",
@@ -84,6 +101,87 @@ class SearchViewModelFilterCharacterizationTest {
                 ),
                 service.calls,
             )
+            // debounce가 끝나도 같은 쿼리를 다시 부르지 않는다
+            advanceUntilIdle()
+            assertEquals(1, service.calls.size)
+            assertFalse(viewModel.paginationState.value.isInitialLoading)
+        }
+
+    @Test
+    fun `1-3 결과 화면으로 넘어가는 순간 목록은 이미 로딩 상태라 결과 없음이 잠깐 보이지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, _) = settledSearch()
+            var loadingOnNavigate: Boolean? = null
+            var emptyOnNavigate: Boolean? = null
+
+            service.enqueueHit(5)
+            viewModel.searchWithCheck("강남") {
+                loadingOnNavigate = viewModel.paginationState.value.isInitialLoading
+                emptyOnNavigate = viewModel.paginationState.value.isEmpty
+            }
+            runCurrent()
+
+            assertEquals(true, loadingOnNavigate)
+            assertEquals(false, emptyOnNavigate)
+        }
+
+    @Test
+    fun `1-4 같은 검색어로 다시 검색해도 한 번 부르고 로딩 상태에 머물지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, _) = settledSearch()
+            viewModel.search("강남")
+            advanceUntilIdle()
+            service.clearCalls()
+
+            viewModel.search("강남")
+            advanceUntilIdle()
+
+            assertEquals(listOf(expectedCall(keyword = "강남")), service.calls)
+            assertFalse(viewModel.paginationState.value.isInitialLoading)
+            assertEquals(RecordingSearchService.DEFAULT_HIT_COUNT, viewModel.paginationState.value.totalCount)
+        }
+
+    @Test
+    fun `1-5 프로세스가 죽었다 살아나면 확정 검색어로 다시 검색한다(F24)`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val handle = SavedStateHandle()
+            val before = createViewModel(handle)
+            SearchFilterDriver(before).toggleFinished()
+            before.searchWithCheck(" 강남 ") {}
+            advanceUntilIdle()
+            service.clearCalls()
+
+            // 저장된 값만 옮긴 새 핸들로 새 VM을 만든다(프로세스 복원과 같다)
+            val restored = createViewModel(SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) }))
+
+            assertEquals("강남", restored.searchKeyword.value)
+            assertTrue(restored.paginationState.value.isInitialLoading)
+            runCurrent()
+            // 필터 선택은 남기지 않으므로 기본 필터로 다시 부른다
+            assertEquals(listOf(expectedCall(keyword = "강남")), service.calls)
+            advanceUntilIdle()
+            assertEquals(1, service.calls.size)
+            assertFalse(restored.paginationState.value.isInitialLoading)
+            assertEquals(RecordingSearchService.DEFAULT_HIT_COUNT, restored.numberOfProduct.value)
+        }
+
+    @Test
+    fun `1-6 검색어를 고쳐 최근 검색어 화면으로 돌아간 뒤 복원되면 목록을 부르지 않고 입력값만 살린다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val handle = SavedStateHandle()
+            val before = createViewModel(handle)
+            before.search("강남")
+            advanceUntilIdle()
+            before.updateSearchKeyword("서초")
+            advanceUntilIdle()
+            service.clearCalls()
+
+            val restored = createViewModel(SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) }))
+            advanceUntilIdle()
+
+            assertEquals("서초", restored.searchKeyword.value)
+            assertEquals(emptyList<SearchCall>(), service.calls)
+            assertFalse(restored.paginationState.value.isInitialLoading)
         }
 
     @Test
@@ -138,16 +236,14 @@ class SearchViewModelFilterCharacterizationTest {
             runCurrent()
 
             // 사전 확인도 trim한 키워드에 켜 둔 인증 필터를 싣는다 — 본 조회와 같은 조건
-            assertEquals(listOf(expectedCall(keyword = "강남", verificationStatus = "VERIFIED")), service.calls)
+            // 결과가 있으면 debounce 없이 바로 본 조회까지 나간다
+            assertEquals(expectedCall(keyword = "강남", verificationStatus = "VERIFIED"), service.calls.first())
             assertEquals(1, hasResultCount)
             assertFalse(viewModel.isSearchLoading.value)
             assertFalse(viewModel.isSearchResultEmpty.value)
             assertEquals(listOf("강남"), recentSearchRepository.keywords.value)
 
-            advanceTimeBy(249)
-            assertEquals(1, service.calls.size)
-            advanceTimeBy(2)
-
+            advanceUntilIdle()
             assertEquals(
                 listOf(
                     expectedCall(keyword = "강남", verificationStatus = "VERIFIED"),
@@ -279,9 +375,12 @@ class SearchViewModelFilterCharacterizationTest {
     }
 
     @Test
-    fun `6 필터를 바꾸면 확정 전 입력값을 trim해 키워드로 싣고, 공백이면 unknown이다(F13 현행)`() =
+    fun `6 검색 뒤 필터를 바꾸면 확정 전 입력값을 trim해 키워드로 싣고, 공백이면 unknown이다(F13 현행)`() =
         runTest(mainDispatcherRule.dispatcher) {
             val (viewModel, driver) = settledSearch()
+            viewModel.search("강남")
+            advanceUntilIdle()
+            service.clearCalls()
 
             viewModel.updateSearchKeyword(" abc ")
             driver.toggleFinished()
@@ -319,6 +418,7 @@ class SearchViewModelFilterCharacterizationTest {
             service.enqueueFailure()
             val viewModel = createViewModel()
             val driver = SearchFilterDriver(viewModel)
+            viewModel.search("강남")
             advanceUntilIdle()
             assertEquals(0L, driver.numberOfProduct)
             assertTrue(viewModel.paginationState.value.isInitialError)
@@ -328,7 +428,7 @@ class SearchViewModelFilterCharacterizationTest {
             advanceUntilIdle()
 
             // 재시도는 같은 쿼리로 나가고, 목록과 함께 개수도 채워진다
-            assertEquals(listOf(expectedCall(), expectedCall()), service.calls)
+            assertEquals(listOf(expectedCall(keyword = "강남"), expectedCall(keyword = "강남")), service.calls)
             assertEquals(50L, viewModel.paginationState.value.totalCount)
             assertEquals(50L, driver.numberOfProduct)
             assertEquals(50L, driver.tempCount)
@@ -386,15 +486,17 @@ class SearchViewModelFilterCharacterizationTest {
         }
 
     @Test
-    fun `9 홈 4~8·11~16번 공용 시나리오가 검색에서도 같다 - district만 unkwon`() =
+    fun `9 홈 4~8·11~16번 공용 시나리오가 검색 뒤에도 같다 - district만 unkwon`() =
         runTest(mainDispatcherRule.dispatcher) {
-            assertFilterScenarios(expectedDistrict = SEARCH_DISTRICT) {
+            assertFilterScenarios(expectedDistrict = SEARCH_DISTRICT, expectedKeyword = SEARCH_KEYWORD) {
                 val screenService = RecordingSearchService()
                 val viewModel = SearchViewModel(
                     savedStateHandle = SavedStateHandle(),
                     remoteSearchRepository = createRemoteSearchRepository(screenService),
                     recentSearchRepository = FakeRecentSearchRepository(),
                 )
+                // 검색어를 확정해야 목록을 부른다 — 첫 조회는 assertFilterScenarios가 끝내고 기록을 비운다
+                viewModel.search(SEARCH_KEYWORD)
                 SearchFilterDriver(viewModel) to screenService
             }
         }
@@ -402,5 +504,6 @@ class SearchViewModelFilterCharacterizationTest {
     companion object {
         /** 검색 쿼리는 지역을 싣지 않아 SearchQuery 기본값(오타 그대로)이 나간다 */
         private const val SEARCH_DISTRICT = "unkwon"
+        private const val SEARCH_KEYWORD = "강남"
     }
 }

@@ -29,8 +29,11 @@ class CursorPaginator<T>(
 ) {
     private var generation = 0
 
-    /** 목록을 비우고 첫 페이지 로딩 상태(스켈레톤)로 바꾼다 — 목록을 갈아끼우므로 세대를 올린다 */
-    private fun showInitialLoading() {
+    /**
+     * 목록을 비우고 첫 페이지 로딩 상태(스켈레톤)로 바꾼다 — 목록을 갈아끼우므로 세대를 올린다.
+     * [loadInitial]이 처음에 부르고, 조회를 곧 시작할 호출자가 그 사이 빈 화면을 그리지 않게 먼저 부를 수도 있다
+     */
+    fun showInitialLoading() {
         generation++
         state.value = CursorPaginationState(isInitialLoading = true)
     }

@@ -545,6 +545,9 @@ internal fun expectedCall(
     sort = sort,
 )
 
+/** 키워드 없는 쿼리의 keyword 값(홈) */
+private const val DEFAULT_KEYWORD = "unknown"
+
 /** 가격 필터 전체 범위(현행 VM 상수 MIN_PRICE·MAX_PRICE) */
 private const val PRICE_MIN = 0L
 private const val PRICE_MAX = 200_000_000L
@@ -557,12 +560,13 @@ internal fun TestScope.scenario04Verified(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     driver.toggleVerified()
     advanceUntilIdle()
 
     assertEquals(
-        listOf(expectedCall(district = expectedDistrict, verificationStatus = "VERIFIED")),
+        listOf(expectedCall(keyword = expectedKeyword, district = expectedDistrict, verificationStatus = "VERIFIED")),
         service.calls,
     )
     // 첫 재계산부터 가격 칩은 defaultStateList의 자리값 대신 전체 범위 Range(미선택)
@@ -583,12 +587,13 @@ internal fun TestScope.scenario05Building(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     driver.applyBuilding(listOf(BuildingFilterType.HOUSE, BuildingFilterType.APARTMENT))
     advanceUntilIdle()
 
     assertEquals(
-        listOf(expectedCall(district = expectedDistrict, buildType = "APARTMENT,HOUSE")),
+        listOf(expectedCall(keyword = expectedKeyword, district = expectedDistrict, buildType = "APARTMENT,HOUSE")),
         service.calls,
     )
     assertEquals(
@@ -600,7 +605,7 @@ internal fun TestScope.scenario05Building(
     driver.applyBuilding(emptyList())
     advanceUntilIdle()
 
-    assertEquals(listOf(expectedCall(district = expectedDistrict)), service.calls)
+    assertEquals(listOf(expectedCall(keyword = expectedKeyword, district = expectedDistrict)), service.calls)
     assertEquals(FilterButtonState(false, BuildingFilterType.APARTMENT), driver.buttonStates[1])
 }
 
@@ -609,12 +614,19 @@ internal fun TestScope.scenario06Auction(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     driver.applyAuction(listOf(AuctionStatusFilterType.FAILED2, AuctionStatusFilterType.NEW))
     advanceUntilIdle()
 
     assertEquals(
-        listOf(expectedCall(district = expectedDistrict, auctionFailCount = "FIRST_AUCTION,THIRD_AUCTION")),
+        listOf(
+            expectedCall(
+                keyword = expectedKeyword,
+                district = expectedDistrict,
+                auctionFailCount = "FIRST_AUCTION,THIRD_AUCTION",
+            )
+        ),
         service.calls,
     )
     assertEquals(
@@ -628,6 +640,7 @@ internal fun TestScope.scenario07Price(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     data class Row(val price: Price, val min: Long, val max: Long, val isChipSelected: Boolean)
 
@@ -648,7 +661,7 @@ internal fun TestScope.scenario07Price(
 
         assertEquals(
             "${row.price}",
-            listOf(expectedCall(district = expectedDistrict, minimumPrice = row.min, maximumPrice = row.max)),
+            listOf(expectedCall(keyword = expectedKeyword, district = expectedDistrict, minimumPrice = row.min, maximumPrice = row.max)),
             service.calls,
         )
         assertEquals("${row.price}", FilterButtonState(row.isChipSelected, row.price), driver.buttonStates[3])
@@ -660,11 +673,12 @@ internal fun TestScope.scenario08Finished(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     driver.toggleFinished()
     advanceUntilIdle()
 
-    assertEquals(listOf(expectedCall(district = expectedDistrict, soldOutStatus = "SOLD_OUT")), service.calls)
+    assertEquals(listOf(expectedCall(keyword = expectedKeyword, district = expectedDistrict, soldOutStatus = "SOLD_OUT")), service.calls)
     assertEquals(FilterButtonState(true, ToggleFilterType.FINISHED_PRODUCT), driver.buttonStates[4])
 }
 
@@ -673,6 +687,7 @@ internal fun TestScope.scenario11Debounce(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     driver.toggleVerified()
     advanceTimeBy(100)
@@ -687,6 +702,7 @@ internal fun TestScope.scenario11Debounce(
     assertEquals(
         listOf(
             expectedCall(
+                keyword = expectedKeyword,
                 district = expectedDistrict,
                 buildType = "VILLA",
                 verificationStatus = "VERIFIED",
@@ -732,6 +748,7 @@ internal fun TestScope.scenario12PreviewBuilding(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
     prepare: () -> Unit = {},
     expectedRegion: Region = Region.ALL,
     expectedAppliedDistrict: String = expectedDistrict,
@@ -740,7 +757,7 @@ internal fun TestScope.scenario12PreviewBuilding(
     val applied = applyVerifiedAndSettle(
         driver,
         service,
-        expectedCall(region = expectedRegion, district = expectedAppliedDistrict, verificationStatus = "VERIFIED"),
+        expectedCall(keyword = expectedKeyword, region = expectedRegion, district = expectedAppliedDistrict, verificationStatus = "VERIFIED"),
     )
 
     service.enqueueHit(7)
@@ -765,11 +782,12 @@ internal fun TestScope.scenario13PreviewTwice(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     val applied = applyVerifiedAndSettle(
         driver,
         service,
-        expectedCall(district = expectedDistrict, verificationStatus = "VERIFIED"),
+        expectedCall(keyword = expectedKeyword, district = expectedDistrict, verificationStatus = "VERIFIED"),
     )
 
     service.enqueueHit(3)
@@ -794,11 +812,12 @@ internal fun TestScope.scenario14PreviewFailure(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     val applied = applyVerifiedAndSettle(
         driver,
         service,
-        expectedCall(district = expectedDistrict, verificationStatus = "VERIFIED"),
+        expectedCall(keyword = expectedKeyword, district = expectedDistrict, verificationStatus = "VERIFIED"),
     )
 
     service.enqueueFailure()
@@ -815,16 +834,18 @@ internal fun TestScope.scenario15PreviewPrice(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     applyVerifiedAndSettle(
         driver,
         service,
-        expectedCall(district = expectedDistrict, verificationStatus = "VERIFIED"),
+        expectedCall(keyword = expectedKeyword, district = expectedDistrict, verificationStatus = "VERIFIED"),
     )
     // 확정 가격을 전체 범위가 아닌 값으로 둬야 임시 쿼리의 -1, -1이 드러난다
     driver.applyPrice(Price.Above(50_000_000L))
     advanceUntilIdle()
     val applied = expectedCall(
+        keyword = expectedKeyword,
         district = expectedDistrict,
         verificationStatus = "VERIFIED",
         minimumPrice = 50_000_000L,
@@ -847,11 +868,12 @@ internal fun TestScope.scenario16ResetTempToTotal(
     driver: FilterDriver,
     service: RecordingSearchService,
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
 ) {
     applyVerifiedAndSettle(
         driver,
         service,
-        expectedCall(district = expectedDistrict, verificationStatus = "VERIFIED"),
+        expectedCall(keyword = expectedKeyword, district = expectedDistrict, verificationStatus = "VERIFIED"),
     )
     service.enqueueHit(7)
     driver.previewBuilding(listOf(BuildingFilterType.VILLA))
@@ -870,30 +892,37 @@ internal fun TestScope.scenario16ResetTempToTotal(
 /** 공용 시나리오 하나. [name]은 실패 메시지용 */
 internal class FilterScenario(
     val name: String,
-    val run: TestScope.(driver: FilterDriver, service: RecordingSearchService, expectedDistrict: String) -> Unit,
+    val run: TestScope.(
+        driver: FilterDriver,
+        service: RecordingSearchService,
+        expectedDistrict: String,
+        expectedKeyword: String,
+    ) -> Unit,
 )
 
 internal val sharedFilterScenarios: List<FilterScenario> = listOf(
-    FilterScenario("4 인증 토글") { d, s, district -> scenario04Verified(d, s, district) },
-    FilterScenario("5 건물 유형") { d, s, district -> scenario05Building(d, s, district) },
-    FilterScenario("6 경매 상태") { d, s, district -> scenario06Auction(d, s, district) },
-    FilterScenario("7 가격 표") { d, s, district -> scenario07Price(d, s, district) },
-    FilterScenario("8 낙찰 토글") { d, s, district -> scenario08Finished(d, s, district) },
-    FilterScenario("11 디바운스") { d, s, district -> scenario11Debounce(d, s, district) },
-    FilterScenario("12 건물 임시 선택") { d, s, district -> scenario12PreviewBuilding(d, s, district) },
-    FilterScenario("13 임시 선택 두 번") { d, s, district -> scenario13PreviewTwice(d, s, district) },
-    FilterScenario("14 임시 조회 실패") { d, s, district -> scenario14PreviewFailure(d, s, district) },
-    FilterScenario("15 가격 임시 선택") { d, s, district -> scenario15PreviewPrice(d, s, district) },
-    FilterScenario("16 임시 개수 초기화") { d, s, district -> scenario16ResetTempToTotal(d, s, district) },
+    FilterScenario("4 인증 토글") { d, s, district, keyword -> scenario04Verified(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("5 건물 유형") { d, s, district, keyword -> scenario05Building(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("6 경매 상태") { d, s, district, keyword -> scenario06Auction(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("7 가격 표") { d, s, district, keyword -> scenario07Price(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("8 낙찰 토글") { d, s, district, keyword -> scenario08Finished(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("11 디바운스") { d, s, district, keyword -> scenario11Debounce(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("12 건물 임시 선택") { d, s, district, keyword -> scenario12PreviewBuilding(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("13 임시 선택 두 번") { d, s, district, keyword -> scenario13PreviewTwice(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("14 임시 조회 실패") { d, s, district, keyword -> scenario14PreviewFailure(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("15 가격 임시 선택") { d, s, district, keyword -> scenario15PreviewPrice(d, s, district, expectedKeyword = keyword) },
+    FilterScenario("16 임시 개수 초기화") { d, s, district, keyword -> scenario16ResetTempToTotal(d, s, district, expectedKeyword = keyword) },
 )
 
 /**
  * 공용 시나리오를 화면마다 새 인스턴스로 차례로 돌린다.
  * [newScreen]은 ViewModel을 만들어 (드라이버, 요청 기록)을 돌려준다. 첫 조회 정리는 여기서 한다.
+ * 검색은 검색어를 확정해야 목록을 부르므로 [newScreen]에서 확정하고 그 키워드를 [expectedKeyword]로 넘긴다.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun TestScope.assertFilterScenarios(
     expectedDistrict: String,
+    expectedKeyword: String = DEFAULT_KEYWORD,
     newScreen: () -> Pair<FilterDriver, RecordingSearchService>,
 ) {
     sharedFilterScenarios.forEach { scenario ->
@@ -901,7 +930,7 @@ internal fun TestScope.assertFilterScenarios(
         advanceUntilIdle()
         service.clearCalls()
         try {
-            scenario.run(this, driver, service, expectedDistrict)
+            scenario.run(this, driver, service, expectedDistrict, expectedKeyword)
         } catch (e: AssertionError) {
             throw AssertionError("공용 시나리오 '${scenario.name}' 실패: ${e.message}", e)
         }
