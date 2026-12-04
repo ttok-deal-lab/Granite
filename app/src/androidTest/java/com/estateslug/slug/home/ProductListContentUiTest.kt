@@ -3,6 +3,7 @@ package com.estateslug.slug.home
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,6 +50,8 @@ class ProductListContentUiTest {
     @Test
     fun 첫_로딩은_스켈레톤만_그린다() {
         show(CursorPaginationState(isInitialLoading = true))
+
+        rule.onNodeWithTag(PRODUCT_LIST_SKELETON_TAG).assertExists()
 
         rule.onNodeWithText(errorTitle).assertDoesNotExist()
         rule.onNodeWithText(emptyText).assertDoesNotExist()

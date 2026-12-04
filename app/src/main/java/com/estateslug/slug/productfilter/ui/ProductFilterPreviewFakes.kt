@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
  * 불린 함수와 인자를 [calls]에 순서대로 남기고, 확정은 [filterState]에 반영한다.
  * 임시 개수는 [tempCount]로 고정한다(조회하지 않는다)
  */
-class FakeProductFilterActions(
+internal class FakeProductFilterActions(
     initialState: ProductFilterState = ProductFilterState(),
     tempCount: Long = 1_234L,
     isLoading: Boolean = false,

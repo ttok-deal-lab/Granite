@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -91,6 +92,8 @@ class ProductListBodyUiTest {
 
     private fun loading(screen: Screen) {
         show(screen, CursorPaginationState(isInitialLoading = true))
+
+        rule.onNodeWithTag(PRODUCT_LIST_SKELETON_TAG).assertExists()
 
         rule.onNodeWithText(errorTitle).assertDoesNotExist()
         rule.onNodeWithText(screen.emptyTitle).assertDoesNotExist()

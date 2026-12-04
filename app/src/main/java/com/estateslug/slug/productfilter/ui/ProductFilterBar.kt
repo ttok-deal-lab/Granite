@@ -232,7 +232,7 @@ fun PreviewProductFilterBar() {
 /** 값이 나온 뒤 · 기본 칩 · 매물 없음(배너 숨김) */
 @LightDarkPreview
 @Composable
-fun PreviewProductFilterBarLoaded() {
+private fun PreviewProductFilterBarLoaded() {
     SlugPreviewSurface {
         ProductFilterBar(
             verifiedProductExist = false,
@@ -249,7 +249,7 @@ fun PreviewProductFilterBarLoaded() {
 /** 칩 줄 — 기본(아무것도 고르지 않음) */
 @LightDarkPreview
 @Composable
-fun PreviewFilterRowDefault() {
+private fun PreviewFilterRowDefault() {
     SlugPreviewSurface {
         FilterRow(stateList = FilterButtonState.defaultStateList, onClick = {})
     }
@@ -258,7 +258,7 @@ fun PreviewFilterRowDefault() {
 /** 칩 줄 — 인증·건물 2개·경매·가격·낙찰을 모두 고름 */
 @LightDarkPreview
 @Composable
-fun PreviewFilterRowSelected() {
+private fun PreviewFilterRowSelected() {
     SlugPreviewSurface {
         FilterRow(
             stateList = listOf(
@@ -279,7 +279,7 @@ fun PreviewFilterRowSelected() {
 /** 상품 수·정렬 줄 — 조회 중(자리표시) */
 @LightDarkPreview
 @Composable
-fun PreviewCountAndSortLoading() {
+private fun PreviewCountAndSortLoading() {
     SlugPreviewSurface {
         CountAndSort(isLoading = true, numberOfProduct = 0L, sortTypeName = "최신 등록 순", onSortingClick = {})
     }
@@ -288,7 +288,7 @@ fun PreviewCountAndSortLoading() {
 /** 상품 수·정렬 줄 — 값(상한 표기 '9,999+') */
 @LightDarkPreview
 @Composable
-fun PreviewCountAndSortValue() {
+private fun PreviewCountAndSortValue() {
     SlugPreviewSurface {
         CountAndSort(isLoading = false, numberOfProduct = 13_894L, sortTypeName = "가격 낮은 순", onSortingClick = {})
     }
@@ -297,7 +297,7 @@ fun PreviewCountAndSortValue() {
 /** 인증매물 안내 배너 */
 @LightDarkPreview
 @Composable
-fun PreviewVerifiedProductAnnounce() {
+private fun PreviewVerifiedProductAnnounce() {
     SlugPreviewSurface {
         VerifiedProductAnnounce()
     }

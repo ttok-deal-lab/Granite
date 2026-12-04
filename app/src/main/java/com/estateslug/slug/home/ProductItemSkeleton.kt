@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.ui.component.skeleton.shimmerEffect
@@ -83,12 +84,15 @@ fun ProductItemSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
+/** 목록 첫 로딩 스켈레톤을 찾는 테스트 태그(UI 테스트) */
+const val PRODUCT_LIST_SKELETON_TAG = "productListSkeleton"
+
 @Composable
 fun ProductListSkeleton(
     modifier: Modifier = Modifier,
     count: Int = 5,
 ) {
-    Column(modifier = modifier) {
+    Column(modifier = modifier.testTag(PRODUCT_LIST_SKELETON_TAG)) {
         repeat(count) { index ->
             ProductItemSkeleton()
             if (index < count - 1) {

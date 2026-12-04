@@ -135,7 +135,6 @@ fun PreviewFilterContent() {
             options = options,
             onConfirmClicked = { onConfirmClicked() },
             buttonText = "1,200개 매물 보기",
-
-            )
+        )
     }
 }

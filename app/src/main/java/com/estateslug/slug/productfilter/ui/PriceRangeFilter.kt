@@ -201,7 +201,7 @@ fun PreviewPriceRangeFilter() {
 /** 임시 개수 조회 중 — 버튼에 스피너 */
 @LightDarkPreview
 @Composable
-fun PreviewPriceRangeFilterLoading() {
+private fun PreviewPriceRangeFilterLoading() {
     SlugPreviewSurface {
         PriceRangeFilter(
             valueOfItem = 1_234L,
