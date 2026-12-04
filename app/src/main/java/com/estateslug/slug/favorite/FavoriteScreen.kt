@@ -19,10 +19,8 @@ import androidx.compose.ui.tooling.preview.Devices.PIXEL_7_PRO
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
-import com.estateslug.slug.home.ProductList
-import com.estateslug.slug.home.ProductListSkeleton
 import com.estateslug.slug.home.ProductItemUiModel
-import com.estateslug.slug.ui.component.ProductListError
+import com.estateslug.slug.home.ProductListContent
 import com.estateslug.slug.ui.component.icon.ListEmptyIcon
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.ui.theme.SlugTypographyStyle
@@ -44,28 +42,13 @@ fun FavoriteScreen(
         FavoriteTopBar(
             onNotificationClick = onNotificationClick,
         )
-        when {
-            paginationState.isInitialLoading -> {
-                ProductListSkeleton()
-            }
-            paginationState.isInitialError -> {
-                ProductListError(
-                    title = stringResource(R.string.product_list_error_title),
-                    onRetry = onRetry,
-                )
-            }
-            paginationState.isEmpty -> {
-                EmptyFavoriteScreen()
-            }
-            else -> {
-                ProductList(
-                    uiModelList = paginationState.items,
-                    onItemClicked = onItemClicked,
-                    onLoadMore = onLoadMore,
-                    isLoadingMore = paginationState.isLoadingMore,
-                )
-            }
-        }
+        ProductListContent(
+            paginationState = paginationState,
+            onItemClicked = onItemClicked,
+            onLoadMore = onLoadMore,
+            onRetry = onRetry,
+            emptyContent = { EmptyFavoriteScreen() },
+        )
     }
 }
 

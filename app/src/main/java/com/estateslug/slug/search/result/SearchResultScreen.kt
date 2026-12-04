@@ -13,8 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estateslug.slug.R
 import com.estateslug.slug.home.ProductItemUiModel
-import com.estateslug.slug.home.ProductList
-import com.estateslug.slug.home.ProductListSkeleton
+import com.estateslug.slug.home.ProductListContent
 import com.estateslug.slug.productfilter.FilterButtonState
 import com.estateslug.slug.productfilter.FilterOption
 import com.estateslug.slug.productfilter.ProductFilterSheet
@@ -22,7 +21,6 @@ import com.estateslug.slug.productfilter.onFilterOptionClick
 import com.estateslug.slug.productfilter.ui.ProductFilterBar
 import com.estateslug.slug.search.SearchViewModel
 import com.estateslug.slug.ui.component.ProductListEmpty
-import com.estateslug.slug.ui.component.ProductListError
 import com.estateslug.slug.ui.theme.SlugTheme
 import com.estateslug.slug.util.CursorPaginationState
 
@@ -84,31 +82,13 @@ fun SearchResultScreen(
             isLoading = paginationState.isInitialLoading,
         )
 
-        when {
-            paginationState.isInitialLoading -> {
-                ProductListSkeleton()
-            }
-
-            paginationState.isInitialError -> {
-                ProductListError(
-                    title = stringResource(R.string.product_list_error_title),
-                    onRetry = onRetryInitialLoad,
-                )
-            }
-
-            paginationState.isEmpty -> {
-                ProductListEmpty(stringResource(R.string.home_product_list_empty_title))
-            }
-
-            else -> {
-                ProductList(
-                    uiModelList = paginationState.items,
-                    onItemClicked = onItemClick,
-                    onLoadMore = onLoadMore,
-                    isLoadingMore = paginationState.isLoadingMore,
-                )
-            }
-        }
+        ProductListContent(
+            paginationState = paginationState,
+            onItemClicked = onItemClick,
+            onLoadMore = onLoadMore,
+            onRetry = onRetryInitialLoad,
+            emptyContent = { ProductListEmpty(stringResource(R.string.home_product_list_empty_title)) },
+        )
     }
 }
 

@@ -20,7 +20,6 @@ import com.estateslug.slug.productfilter.SortingType
 import com.estateslug.slug.productfilter.ToggleFilterType
 import com.estateslug.slug.productfilter.ui.ProductFilterBar
 import com.estateslug.slug.ui.component.ProductListEmpty
-import com.estateslug.slug.ui.component.ProductListError
 import com.estateslug.slug.util.CursorPaginationState
 
 
@@ -59,28 +58,13 @@ fun HomeScreen(
             onSortingClick = onSortingClick,
             onFilterClick = onFilterClick,
         )
-        when {
-            paginationState.isInitialLoading -> {
-                ProductListSkeleton()
-            }
-            paginationState.isInitialError -> {
-                ProductListError(
-                    title = stringResource(R.string.product_list_error_title),
-                    onRetry = onRetryInitialLoad,
-                )
-            }
-            paginationState.isEmpty -> {
-                ProductListEmpty(stringResource(R.string.home_product_list_empty_title))
-            }
-            else -> {
-                ProductList(
-                    uiModelList = paginationState.items,
-                    onItemClicked = onItemClicked,
-                    onLoadMore = onLoadMore,
-                    isLoadingMore = paginationState.isLoadingMore,
-                )
-            }
-        }
+        ProductListContent(
+            paginationState = paginationState,
+            onItemClicked = onItemClicked,
+            onLoadMore = onLoadMore,
+            onRetry = onRetryInitialLoad,
+            emptyContent = { ProductListEmpty(stringResource(R.string.home_product_list_empty_title)) },
+        )
     }
 }
 
