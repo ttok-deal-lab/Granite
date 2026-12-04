@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.estateslug.slug.home.bottomsheet.FilterChip
+import com.estateslug.slug.productfilter.ui.FilterChip
 import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHead
 import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHeadRedo
 import com.estateslug.slug.ui.theme.SlugTheme

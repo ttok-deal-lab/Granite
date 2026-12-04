@@ -1,4 +1,4 @@
-package com.estateslug.slug.home.bottomsheet
+package com.estateslug.slug.productfilter.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background

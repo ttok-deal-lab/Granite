@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estateslug.slug.R
-import com.estateslug.slug.home.bottomsheet.FilterChip
 import com.estateslug.slug.productfilter.AuctionStatusFilterType
 import com.estateslug.slug.productfilter.FilterOption
 import com.estateslug.slug.ui.component.bottomsheet.BottomSheetHeadRedo
