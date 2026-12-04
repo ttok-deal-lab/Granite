@@ -7,6 +7,21 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
+/**
+ * 첫 페이지 조회(loadInitial·refresh)의 결과. 밀려남을 실패와 나눈다 — 밀려난 조회는 목록 상태를 쓰지 않으므로
+ * 호출자가 그 시점의 상태(뒤 조회의 로딩 상태 등)를 결과로 읽어 개수를 내보내면 안 된다
+ */
+enum class LoadResult {
+    /** 목록을 받아 상태에 썼다 */
+    LOADED,
+
+    /** 조회가 실패해 오류 상태를 썼다 */
+    FAILED,
+
+    /** 뒤에 시작한 조회가 목록을 갈아끼워 이 응답은 버렸다 — 상태를 건드리지 않았다 */
+    SUPERSEDED,
+}
+
 data class CursorPage<T>(
     val items: List<T>,
     val nextCursor: String?,
@@ -38,14 +53,14 @@ class CursorPaginator<T>(
         state.value = CursorPaginationState(isInitialLoading = true)
     }
 
-    /** @return 성공 여부 — 호출자가 실패 시 재시도 플래그를 유지할 수 있게 한다. 뒤에 시작한 조회에 밀려 버려졌으면 false */
-    suspend fun loadInitial(): Boolean {
+    /** @return 조회 결과 — 호출자가 실패 시 재시도 플래그를 유지하고, 밀려났으면 아무것도 반영하지 않게 한다 */
+    suspend fun loadInitial(): LoadResult {
         showInitialLoading()
         val started = generation
         return try {
             val page = fetchPage(null)
             currentCoroutineContext().ensureActive()
-            if (started != generation) return false
+            if (started != generation) return LoadResult.SUPERSEDED
             state.update {
                 CursorPaginationState(
                     items = page.items,
@@ -54,17 +69,17 @@ class CursorPaginator<T>(
                     totalCount = page.totalCount,
                 )
             }
-            true
+            LoadResult.LOADED
         } catch (e: Exception) {
             rethrowIfCancelled(e)
-            if (started != generation) return false
+            if (started != generation) return LoadResult.SUPERSEDED
             state.update { CursorPaginationState(error = e) }
-            false
+            LoadResult.FAILED
         }
     }
 
-    /** @return 성공 여부. 뒤에 시작한 조회에 밀려 버려졌으면 false */
-    suspend fun refresh(): Boolean {
+    /** @return 조회 결과([loadInitial]과 같다) */
+    suspend fun refresh(): LoadResult {
         if (state.value.items.isEmpty()) {
             return loadInitial()
         }
@@ -73,7 +88,7 @@ class CursorPaginator<T>(
         return try {
             val page = fetchPage(null)
             currentCoroutineContext().ensureActive()
-            if (started != generation) return false
+            if (started != generation) return LoadResult.SUPERSEDED
             var replaced = false
             state.update {
                 val isSame = if (itemKey != null) {
@@ -95,16 +110,16 @@ class CursorPaginator<T>(
             }
             // 내용이 같으면 목록을 그대로 두므로 진행 중인 loadMore도 그대로 유효하다 — 세대를 올리지 않는다
             if (replaced) generation++
-            true
+            LoadResult.LOADED
         } catch (e: Exception) {
             if (e is CancellationException && !currentCoroutineContext().isActive) {
                 // 취소는 오류가 아니다 — 같은 목록이면 '새로고침 중'만 끄고 취소를 이어 던진다(안 끄면 표시가 남는다)
                 if (started == generation) state.update { it.copy(isRefreshing = false) }
                 throw e
             }
-            if (started != generation) return false
+            if (started != generation) return LoadResult.SUPERSEDED
             state.update { it.copy(isRefreshing = false, error = e) }
-            false
+            LoadResult.FAILED
         }
     }
 

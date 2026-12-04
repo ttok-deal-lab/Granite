@@ -12,6 +12,7 @@ import com.estateslug.slug.home.ProductItemUiModel.Companion.toUiModel
 import com.estateslug.slug.util.CursorPage
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
+import com.estateslug.slug.util.LoadResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -111,14 +112,15 @@ class FavoriteViewModel @Inject constructor(
         if (!needsRefresh) return
         needsRefresh = false // 연속 ON_RESUME의 이중 실행 방지 — 실패 시 아래에서 복원
         viewModelScope.launch {
-            if (paginator.refresh()) reconcileWithOverrides()
+            // 밀려난 경우도 다시 걸어 둔다 — 뒤 조회가 실패하면 대기 중이던 리프레시를 잃고, 남겨도 한 번 더 부를 뿐이다
+            if (paginator.refresh() == LoadResult.LOADED) reconcileWithOverrides()
             else needsRefresh = true // 오프라인 등 실패 시 다음 복귀에서 재시도
         }
     }
 
     fun refresh() {
         viewModelScope.launch {
-            if (paginator.refresh()) reconcileWithOverrides()
+            if (paginator.refresh() == LoadResult.LOADED) reconcileWithOverrides()
         }
     }
 

@@ -6,6 +6,7 @@ import com.estateslug.slug.data.network.search.Sort
 import com.estateslug.slug.home.assertFilterScenarios
 import com.estateslug.slug.home.expectedCall
 import com.estateslug.slug.productfilter.AuctionStatusFilterType
+import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.testutil.FakeRecentSearchRepository
 import com.estateslug.slug.testutil.MainDispatcherRule
 import com.estateslug.slug.testutil.RecordingSearchService
@@ -483,6 +484,41 @@ class SearchViewModelFilterCharacterizationTest {
             assertEquals(5L, viewModel.paginationState.value.totalCount)
             assertEquals(5L, driver.numberOfProduct)
             assertEquals(2, service.calls.size)
+        }
+
+    @Test
+    fun `8-4 필터 변경 조회 중에 새 검색어를 확정해 앞 조회가 밀려나면 상품 수와 임시 개수를 0으로 덮지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = settledSearch()
+            service.enqueueHit(7)
+            viewModel.search("강남")
+            advanceUntilIdle()
+            assertEquals(7L, driver.numberOfProduct)
+            service.clearCalls()
+
+            // 필터를 바꿔 debounce 뒤 목록 조회가 진행 중인 상태
+            val filterGate = service.enqueueGate()
+            driver.toggleVerified()
+            advanceTimeBy(ProductFilterController.LIST_DEBOUNCE_MILLIS + 1)
+            runCurrent()
+            assertEquals(1, service.calls.size)
+
+            // 새 검색어를 확정한 직후, 재조회 신호가 수집기에 닿기 전에 앞 조회의 응답이 처리된다
+            val newGate = service.enqueueGate()
+            viewModel.search("서초")
+            filterGate.complete(hitResponse(9))
+            runCurrent()
+
+            // 새 조회는 아직 진행 중 — 밀려난 앞 조회가 로딩 상태의 0을 내보내면 이때 연 시트가 '0개 매물보기'를 띄운다
+            assertTrue(viewModel.paginationState.value.isInitialLoading)
+            assertEquals(7L, driver.numberOfProduct)
+            assertEquals(7L, driver.tempCount)
+            assertTrue(viewModel.hasProducts.value)
+
+            newGate.complete(hitResponse(3))
+            advanceUntilIdle()
+            assertEquals(3L, driver.numberOfProduct)
+            assertEquals(3L, driver.tempCount)
         }
 
     @Test

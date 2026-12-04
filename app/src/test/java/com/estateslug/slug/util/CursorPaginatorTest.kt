@@ -157,6 +157,46 @@ class CursorPaginatorTest {
     }
 
     @Test
+    fun `loadInitial 조회 중에 목록을 다시 갈아끼우면 응답을 버리고 실패가 아닌 밀려남으로 알린다`() = runTest {
+        val pages = GatedPages()
+        val state = MutableStateFlow(CursorPaginationState<String>())
+        val paginator = paginator(pages, state)
+
+        val gate = pages.next()
+        var result: LoadResult? = null
+        launch { result = paginator.loadInitial() }
+        runCurrent()
+        // 새 검색어 확정처럼 다음 조회 전에 로딩 상태로 바꾼다
+        paginator.showInitialLoading()
+        gate.complete(page("stale"))
+        runCurrent()
+
+        assertEquals(LoadResult.SUPERSEDED, result)
+        assertTrue(state.value.isInitialLoading)
+        assertEquals(emptyList<String>(), state.value.items)
+        assertNull(state.value.error)
+    }
+
+    @Test
+    fun `loadInitial이 실패한 뒤 밀려났으면 오류 상태를 쓰지 않고 밀려남으로 알린다`() = runTest {
+        val pages = GatedPages()
+        val state = MutableStateFlow(CursorPaginationState<String>())
+        val paginator = paginator(pages, state)
+
+        val gate = pages.next()
+        var result: LoadResult? = null
+        launch { result = paginator.loadInitial() }
+        runCurrent()
+        paginator.showInitialLoading()
+        gate.completeExceptionally(IOException("가짜 네트워크 오류"))
+        runCurrent()
+
+        assertEquals(LoadResult.SUPERSEDED, result)
+        assertTrue(state.value.isInitialLoading)
+        assertNull(state.value.error)
+    }
+
+    @Test
     fun `조회 실패는 여전히 오류 상태로 남긴다`() = runTest {
         val pages = GatedPages()
         val state = MutableStateFlow(CursorPaginationState<String>())
@@ -164,9 +204,11 @@ class CursorPaginatorTest {
         val error = IOException("가짜 네트워크 오류")
 
         pages.next().completeExceptionally(error)
-        launch { paginator.loadInitial() }
+        var result: LoadResult? = null
+        launch { result = paginator.loadInitial() }
         runCurrent()
 
+        assertEquals(LoadResult.FAILED, result)
         assertTrue(state.value.isInitialError)
         // await는 스택 복원을 위해 예외를 복사해 던질 수 있어 같은 인스턴스가 아니라 종류·메시지로 본다
         assertTrue(state.value.error is IOException)
@@ -242,10 +284,10 @@ class CursorPaginatorTest {
             runCurrent()
 
             pages.next().complete(page("new", "a1", next = "c9"))
-            var refreshed: Boolean? = null
+            var refreshed: LoadResult? = null
             launch { refreshed = paginator.refresh() }
             runCurrent()
-            assertEquals(true, refreshed)
+            assertEquals(LoadResult.LOADED, refreshed)
             assertEquals(listOf("new", "a1"), state.value.items)
 
             oldMore.complete(page("a2"))

@@ -13,6 +13,7 @@ import com.estateslug.slug.home.bottomsheet.location.Location.Companion.toRegion
 import com.estateslug.slug.productfilter.ProductFilterController
 import com.estateslug.slug.util.CursorPaginationState
 import com.estateslug.slug.util.CursorPaginator
+import com.estateslug.slug.util.LoadResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -137,14 +138,16 @@ class HomeViewModel @Inject constructor(
      * 재시도 뒤에도 '상품 N'과 시트 버튼 건수가 채워진다.
      * 개수는 조회가 끝난 시점의 목록 상태에서 한 번만 읽는다(관심 토글이 totalCount를 ±1 하므로 상태를 계속 따라가지 않는다).
      * 조회를 시작할 때 개수를 0으로 비우지 않는다 — '상품 N'은 로딩 중 shimmer라 보이지 않고,
-     * 비우면 재조회 중에 연 시트가 그 0을 복사해 '0개 매물보기'를 띄운다
+     * 비우면 재조회 중에 연 시트가 그 0을 복사해 '0개 매물보기'를 띄운다.
+     * 밀려난 조회는 아무것도 내보내지 않는다 — 그때 목록 상태는 뒤 조회의 로딩 상태(총계 0)라 같은 0이 나간다
      */
     private suspend fun loadInitialAndPublishCount(query: SearchQuery) {
         listQuery = query
-        val loaded = paginator.loadInitial()
+        val result = paginator.loadInitial()
+        if (result == LoadResult.SUPERSEDED) return
         val totalCount = _paginationState.value.totalCount
         _numberOfProduct.emit(totalCount)
-        if (loaded) _hasProducts.value = totalCount > 0
+        if (result == LoadResult.LOADED) _hasProducts.value = totalCount > 0
         filter.onTotalCountLoaded(totalCount)
     }
 
