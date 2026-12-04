@@ -29,8 +29,16 @@ class TempProductCounter(
 
     private var job: Job? = null
 
+    /**
+     * 시트에서 임시 선택을 한 번이라도 바꿨는지. 켜져 있는 동안은 [setCount]를 무시한다 — 필터를 확정한 뒤
+     * 목록 재조회가 끝나는 시점에 이미 다른 시트를 열어 임시 선택을 바꿨다면, 늦게 온 목록 총계가 그 개수를 덮어쓴다.
+     * 시트를 닫거나([cancel]) 새로 열 때([postCount]) 끈다
+     */
+    private var isDraftActive = false
+
     /** 이전 잡 취소 → loading=true → delay → onSuccess일 때만 갱신 → loading=false */
     fun request(query: SearchQuery) {
+        isDraftActive = true
         job?.cancel()
         job = scope.launch {
             _isLoading.value = true
@@ -44,13 +52,14 @@ class TempProductCounter(
         }
     }
 
-    /** 목록 첫 페이지 로드 뒤 확정 총계 반영(기존 `_tempProductSize.emit(totalCount)`) */
+    /** 목록 첫 페이지 로드 뒤 확정 총계 반영(기존 `_tempProductSize.emit(totalCount)`). 임시 선택 중이면 무시한다 */
     fun setCount(value: Long) {
+        if (isDraftActive) return
         _count.value = value
     }
 
     /**
-     * 시트를 열 때 총계 복사. 앞 시트에서 남은 조회는 버린다.
+     * 시트를 열 때 총계 복사. 앞 시트에서 남은 조회는 버리고 임시 선택 표시도 끈다([cancel]).
      * 값은 launch 안에서 읽는다(기존 fetchTempCountFromTotal의 순서 유지)
      */
     fun postCount(provider: () -> Long) {
@@ -60,6 +69,7 @@ class TempProductCounter(
 
     /** 진행 중인 조회를 버리고 스피너를 끈다. 개수는 그대로 둔다 — 시트가 닫힐 때 부른다 */
     fun cancel() {
+        isDraftActive = false
         job?.cancel()
         job = null
         _isLoading.value = false

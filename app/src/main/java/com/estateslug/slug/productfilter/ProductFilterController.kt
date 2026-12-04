@@ -19,7 +19,10 @@ class ProductFilterController(
     private val baseQuery: () -> SearchQuery,
     /** 개수 조회 — { q -> remoteSearchRepository.getProductListByCursor("", q).map { it.totalCount } } */
     fetchCount: suspend (SearchQuery) -> Result<Long>,
-    /** VM의 numberOfProduct.value — 시트를 열 때 임시 개수 초기값 */
+    /**
+     * VM의 numberOfProduct.value — 시트를 열 때 임시 개수 초기값. VM은 목록을 다시 부르는 동안 이 값을 0으로
+     * 비우지 않는다(직전 확정 총계 유지) — 비우면 재조회 중에 연 시트가 '0개 매물보기'를 띄운다
+     */
     private val currentTotalCount: () -> Long,
     tempCountDelayMillis: Long = TempProductCounter.DEFAULT_DELAY_MILLIS,
 ) : ProductFilterActions {
@@ -93,7 +96,7 @@ class ProductFilterController(
         _appliedQuery.value = _filterState.value.applyTo(baseQuery())
     }
 
-    /** VM 수집기가 첫 페이지 로드 뒤 부른다 — 확정 총계를 임시 개수에 반영 */
+    /** VM 수집기가 첫 페이지 로드 뒤 부른다 — 확정 총계를 임시 개수에 반영(시트에서 임시 선택 중이면 무시) */
     fun onTotalCountLoaded(total: Long) {
         tempCounter.setCount(total)
     }

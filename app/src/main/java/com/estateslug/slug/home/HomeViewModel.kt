@@ -125,10 +125,11 @@ class HomeViewModel @Inject constructor(
     /**
      * 첫 페이지 조회와 개수 반영을 한 묶음으로 둔다 — 쿼리 변경과 '다시 시도'가 같은 길을 타야
      * 재시도 뒤에도 '상품 N'과 시트 버튼 건수가 채워진다.
-     * 개수는 조회가 끝난 시점의 목록 상태에서 한 번만 읽는다(관심 토글이 totalCount를 ±1 하므로 상태를 계속 따라가지 않는다)
+     * 개수는 조회가 끝난 시점의 목록 상태에서 한 번만 읽는다(관심 토글이 totalCount를 ±1 하므로 상태를 계속 따라가지 않는다).
+     * 조회를 시작할 때 개수를 0으로 비우지 않는다 — '상품 N'은 로딩 중 shimmer라 보이지 않고,
+     * 비우면 재조회 중에 연 시트가 그 0을 복사해 '0개 매물보기'를 띄운다
      */
     private suspend fun loadInitialAndPublishCount() {
-        _numberOfProduct.emit(0L)
         paginator.loadInitial()
         val totalCount = _paginationState.value.totalCount
         _numberOfProduct.emit(totalCount)

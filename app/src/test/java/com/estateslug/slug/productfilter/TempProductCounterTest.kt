@@ -163,6 +163,38 @@ class TempProductCounterTest {
     }
 
     @Test
+    fun `임시 선택을 바꾼 뒤에는 setCount를 무시하고, 시트를 닫으면 다시 반영한다`() = runTest {
+        val fetch = FakeFetch(defaultCount = 7L)
+        val counter = counter(fetch)
+
+        counter.request(queryA)
+        advanceAll()
+        assertEquals(7L, counter.count.value)
+
+        // 필터 확정 뒤 목록 재조회의 총계가 늦게 와도 시트의 임시 개수를 덮어쓰지 않는다
+        counter.setCount(42L)
+        assertEquals(7L, counter.count.value)
+
+        counter.cancel()
+        counter.setCount(42L)
+        assertEquals(42L, counter.count.value)
+    }
+
+    @Test
+    fun `시트를 새로 열면(postCount) 임시 선택 표시가 꺼져 setCount가 다시 반영된다`() = runTest {
+        val counter = counter(FakeFetch(defaultCount = 7L))
+
+        counter.request(queryA)
+        advanceAll()
+        counter.postCount { 30L }
+        runCurrent()
+        assertEquals(30L, counter.count.value)
+
+        counter.setCount(42L)
+        assertEquals(42L, counter.count.value)
+    }
+
+    @Test
     fun `postCount는 launch 안에서 provider를 읽는다`() = runTest {
         val counter = counter(FakeFetch())
         var total = 10L

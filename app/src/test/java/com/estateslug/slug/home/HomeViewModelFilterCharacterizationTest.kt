@@ -21,6 +21,7 @@ import com.estateslug.slug.testutil.RecordingSearchService
 import com.estateslug.slug.testutil.RecordingSearchService.SearchCall
 import com.estateslug.slug.testutil.createFavoriteStateStore
 import com.estateslug.slug.testutil.createRemoteSearchRepository
+import com.estateslug.slug.testutil.hitResponse
 import com.estateslug.slug.testutil.itemResponse
 import com.estateslug.slug.testutil.pageResponse
 import io.mockk.coEvery
@@ -307,6 +308,52 @@ class HomeViewModelFilterCharacterizationTest {
                 assertTrue(it.isFavorite)
                 assertEquals(4L, it.favoritePersons)
             }
+        }
+
+    @Test
+    fun `19 목록 재조회 중에 시트를 열면 임시 개수는 0이 아니라 직전 총계다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            service.enqueueHit(100)
+            val (_, driver) = settledHome()
+            assertEquals(100L, driver.numberOfProduct)
+
+            val gate = service.enqueueGate()
+            driver.toggleVerified()
+            advanceTimeBy(251)
+            assertEquals(1, service.calls.size)
+
+            // 재조회 응답을 기다리는 중에 시트를 연다
+            driver.resetTempToTotal()
+            runCurrent()
+            assertEquals(100L, driver.numberOfProduct)
+            assertEquals(100L, driver.tempCount)
+
+            gate.complete(hitResponse(42))
+            runCurrent()
+            assertEquals(42L, driver.numberOfProduct)
+            assertEquals(42L, driver.tempCount)
+        }
+
+    @Test
+    fun `20 필터 확정 뒤 목록 총계가 늦게 와도 다른 시트에서 바꾼 임시 개수를 덮어쓰지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (_, driver) = settledHome()
+
+            val gate = service.enqueueGate()
+            driver.toggleVerified()
+            advanceTimeBy(251)
+
+            // 목록 재조회가 끝나기 전에 건물 시트를 열고 임시 선택을 바꾼다
+            driver.resetTempToTotal()
+            service.enqueueHit(7)
+            driver.previewBuilding(listOf(BuildingFilterType.VILLA))
+            advanceTimeBy(301)
+            assertEquals(7L, driver.tempCount)
+
+            gate.complete(hitResponse(42))
+            runCurrent()
+            assertEquals(42L, driver.numberOfProduct)
+            assertEquals(7L, driver.tempCount)
         }
 
     companion object {
