@@ -33,12 +33,14 @@ fun SearchResultRoute(
     onShowBottomSheet: (ProductFilterSheet) -> Unit,
 ) {
     val numberOfProduct by viewModel.numberOfProduct.collectAsStateWithLifecycle()
+    val hasProducts by viewModel.hasProducts.collectAsStateWithLifecycle()
     val stateList by viewModel.filter.buttonStates.collectAsStateWithLifecycle()
     val filterState by viewModel.filter.filterState.collectAsStateWithLifecycle()
     val paginationState by viewModel.paginationState.collectAsStateWithLifecycle()
 
     SearchResultScreen(
         numberOfProduct = numberOfProduct,
+        hasProducts = hasProducts,
         stateList = stateList,
         sortTypeName = stringResource(filterState.sortingType.localizedText),
         paginationState = paginationState,
@@ -62,6 +64,7 @@ fun SearchResultRoute(
 @Composable
 fun SearchResultScreen(
     numberOfProduct: Long,
+    hasProducts: Boolean,
     stateList: List<FilterButtonState>,
     sortTypeName: String,
     paginationState: CursorPaginationState<ProductItemUiModel>,
@@ -77,7 +80,7 @@ fun SearchResultScreen(
             .background(SlugTheme.colors.neutralInverted)
     ) {
         ProductFilterBar(
-            verifiedProductExist = numberOfProduct > 0,
+            verifiedProductExist = hasProducts,
             numberOfProduct = numberOfProduct,
             sortTypeName = sortTypeName,
             stateList = stateList,
@@ -120,6 +123,7 @@ fun PreviewSearchResultScreen() {
     Surface {
         SearchResultScreen(
             numberOfProduct = 13894,
+            hasProducts = true,
             stateList = FilterButtonState.defaultStateList,
             sortTypeName = "최신 등록순",
             paginationState = CursorPaginationState(items = ProductItemUiModel.testList),

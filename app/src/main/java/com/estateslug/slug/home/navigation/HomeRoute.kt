@@ -32,6 +32,7 @@ internal fun HomeRoute(
     val filterState by homeViewModel.filter.filterState.collectAsStateWithLifecycle()
 
     val numberOfProduct: Long by homeViewModel.numberOfProduct.collectAsStateWithLifecycle()
+    val hasProducts: Boolean by homeViewModel.hasProducts.collectAsStateWithLifecycle()
 
     val mainLocation: Location.LocationMain by homeViewModel.selectedMainLocation.collectAsStateWithLifecycle()
     val subLocation: Location.LocationSub by homeViewModel.selectedSubLocation.collectAsStateWithLifecycle()
@@ -47,7 +48,6 @@ internal fun HomeRoute(
     val context = LocalContext.current
     val onSearchClick: () -> Unit = { startSearchActivity(context) }
     val onNotificationClick: () -> Unit = {} //TODO : MVP1에 없음
-    val verifiedProductExist: Boolean = true //TODO : 처리해야함!
 
     val onItemClicked: (ProductItemUiModel) -> Unit = { model ->
         // 최근 본 목록 추가는 상세 화면 진입(데이터 로드 성공) 시점에서 처리 (딥링크 진입도 커버)
@@ -71,7 +71,7 @@ internal fun HomeRoute(
         lastSelectedSortType = filterState.sortingType,
         sectionName = sectionName,
         onSearchClick = onSearchClick,
-        verifiedProductExist = verifiedProductExist,
+        verifiedProductExist = hasProducts,
         numberOfProduct = numberOfProduct,
         stateList = stateList,
         paginationState = paginationState,

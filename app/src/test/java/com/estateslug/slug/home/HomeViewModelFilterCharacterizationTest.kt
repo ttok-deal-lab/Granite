@@ -356,6 +356,37 @@ class HomeViewModelFilterCharacterizationTest {
             assertEquals(7L, driver.tempCount)
         }
 
+    @Test
+    fun `21 인증매물 배너는 처음엔 보이고, 성공한 첫 조회의 총계로만 바뀌며 조회 중·실패 때는 그대로다(F12)`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            service.enqueueHit(0)
+            val viewModel = createViewModel()
+            val driver = HomeFilterDriver(viewModel)
+            backgroundScope.launch { viewModel.paginationState.collect {} }
+            assertTrue(viewModel.hasProducts.value)
+
+            advanceUntilIdle()
+            assertFalse(viewModel.hasProducts.value)
+
+            // 조회 중에는 직전 값(숨김)을 그대로 둔다 — 조회마다 깜빡이지 않는다
+            val gate = service.enqueueGate()
+            driver.toggleVerified()
+            advanceTimeBy(251)
+            assertTrue(viewModel.paginationState.value.isInitialLoading)
+            assertFalse(viewModel.hasProducts.value)
+
+            gate.complete(hitResponse(5))
+            runCurrent()
+            assertTrue(viewModel.hasProducts.value)
+
+            // 실패하면 직전 값(보임)을 둔다
+            service.enqueueFailure()
+            driver.toggleFinished()
+            advanceUntilIdle()
+            assertTrue(viewModel.paginationState.value.isInitialError)
+            assertTrue(viewModel.hasProducts.value)
+        }
+
     companion object {
         /** 홈은 필터·지역을 한 번 바꾼 뒤부터 district가 LocationSub.ALL.ALL.toDistrict() = "ALL" */
         private const val HOME_DISTRICT = "ALL"

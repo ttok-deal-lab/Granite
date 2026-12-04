@@ -58,6 +58,15 @@ class SearchViewModel @Inject constructor(
     private val _numberOfProduct = MutableStateFlow(0L)
     val numberOfProduct = _numberOfProduct.asStateFlow()
 
+    private val _hasProducts = MutableStateFlow(true)
+
+    /**
+     * '인증매물이란?' 배너 표시 여부(F12) — 목록에 매물이 있을 때만 보인다. 첫 페이지 조회가 성공했을 때만
+     * 총계로 갱신하고, 조회 중·실패·취소 때는 직전 값을 둔다(조회마다 깜빡이지 않게).
+     * 처음 값은 true — 첫 조회 전에 숨겼다가 띄우면 목록이 아래로 밀린다
+     */
+    val hasProducts: StateFlow<Boolean> = _hasProducts.asStateFlow()
+
     /**
      * 필터·정렬·바텀시트 임시 개수. 첫 조회 키워드는 trim 없이 ifBlank,
      * 검색어 확정·필터 변경 뒤에는 입력값을 trim한 키워드 위에 현재 필터를 얹는다.
@@ -115,9 +124,10 @@ class SearchViewModel @Inject constructor(
      * 비우면 재조회 중에 연 시트가 그 0을 복사해 '0개 매물보기'를 띄운다
      */
     private suspend fun loadInitialAndPublishCount() {
-        paginator.loadInitial()
+        val loaded = paginator.loadInitial()
         val totalCount = _paginationState.value.totalCount
         _numberOfProduct.emit(totalCount)
+        if (loaded) _hasProducts.value = totalCount > 0
         filter.onTotalCountLoaded(totalCount)
     }
 

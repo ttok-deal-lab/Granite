@@ -327,11 +327,34 @@ class SearchViewModelFilterCharacterizationTest {
             viewModel.retryInitialLoad()
             advanceUntilIdle()
 
-            // 재시도는 같은 쿼리로 나가고, 목록과 함께 개수도 채워진다(검색은 이 값으로 인증매물 배너를 다시 보인다)
+            // 재시도는 같은 쿼리로 나가고, 목록과 함께 개수도 채워진다
             assertEquals(listOf(expectedCall(), expectedCall()), service.calls)
             assertEquals(50L, viewModel.paginationState.value.totalCount)
             assertEquals(50L, driver.numberOfProduct)
             assertEquals(50L, driver.tempCount)
+        }
+
+    @Test
+    fun `8-2 인증매물 배너는 처음엔 보이고, 성공한 첫 조회의 총계로만 바뀌며 실패 때는 그대로다(F12)`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, _) = settledSearch()
+            assertTrue(viewModel.hasProducts.value)
+
+            service.enqueueHit(0)
+            viewModel.search("없는곳")
+            advanceUntilIdle()
+            assertFalse(viewModel.hasProducts.value)
+
+            service.enqueueFailure()
+            viewModel.search("강남")
+            advanceUntilIdle()
+            assertTrue(viewModel.paginationState.value.isInitialError)
+            assertFalse(viewModel.hasProducts.value)
+
+            service.enqueueHit(3)
+            viewModel.retryInitialLoad()
+            advanceUntilIdle()
+            assertTrue(viewModel.hasProducts.value)
         }
 
     @Test
