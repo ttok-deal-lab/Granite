@@ -99,6 +99,32 @@ class SearchViewModelFilterCharacterizationTest {
     }
 
     @Test
+    fun `2-2 자동완성 요청이 진행 중에 취소돼도 앞서 받은 자동완성 목록을 비우지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, _) = settledSearch()
+
+            service.enqueueAutoComplete(listOf("강남역", "강남구"))
+            viewModel.updateSearchKeyword("강남")
+            advanceUntilIdle()
+            assertEquals(listOf("강남역", "강남구"), viewModel.autoCompleteResults.value)
+
+            // 다음 입력의 자동완성은 응답을 기다리는 중이다
+            service.enqueueAutoCompleteGate()
+            viewModel.updateSearchKeyword("강남역")
+            advanceTimeBy(301)
+            assertEquals(listOf("강남", "강남역"), service.autoCompleteCalls)
+
+            // 또 입력하면 기다리던 요청은 취소된다 — 취소를 실패로 보고 목록을 비우면 안 된다
+            service.enqueueAutoComplete(listOf("강남역 2번 출구"))
+            viewModel.updateSearchKeyword("강남역 2")
+            runCurrent()
+            assertEquals(listOf("강남역", "강남구"), viewModel.autoCompleteResults.value)
+
+            advanceUntilIdle()
+            assertEquals(listOf("강남역 2번 출구"), viewModel.autoCompleteResults.value)
+        }
+
+    @Test
     fun `3 searchWithCheck는 필터 없이 사전 확인한 뒤 결과가 있으면 현재 필터로 본 조회를 한다`() =
         runTest(mainDispatcherRule.dispatcher) {
             val (viewModel, driver) = settledSearch()

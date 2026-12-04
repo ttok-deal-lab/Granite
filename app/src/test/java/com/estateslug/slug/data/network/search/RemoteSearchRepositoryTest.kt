@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
-/** getProductListByCursor의 결과 포장 — 실패는 Result로 돌려주되, 호출한 코루틴이 취소됐으면 취소로 끝낸다 */
+/** getProductListByCursor·searchAutoComplete의 결과 포장 — 실패는 Result로 돌려주되, 호출한 코루틴이 취소됐으면 취소로 끝낸다 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemoteSearchRepositoryTest {
 
@@ -53,6 +53,24 @@ class RemoteSearchRepositoryTest {
         }
         runCurrent()
         assertEquals(1, service.calls.size)
+
+        job.cancel()
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
+        assertFalse(returned)
+    }
+
+    @Test
+    fun `자동완성도 호출한 코루틴이 취소되면 실패 Result를 돌려주지 않고 거기서 끝난다`() = runTest {
+        service.enqueueAutoCompleteGate()
+        var returned = false
+        val job = launch {
+            repository.searchAutoComplete("강남")
+            returned = true
+        }
+        runCurrent()
+        assertEquals(listOf("강남"), service.autoCompleteCalls)
 
         job.cancel()
         advanceUntilIdle()

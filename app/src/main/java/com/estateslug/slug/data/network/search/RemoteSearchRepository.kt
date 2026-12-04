@@ -38,8 +38,10 @@ class RemoteSearchRepository @Inject constructor(
             ).toDomain()
         }.onFailure { if (it is CancellationException) currentCoroutineContext().ensureActive() }
 
+    /** 취소 처리는 [getProductListByCursor]와 같다 — 삼키면 취소된 앞 요청의 onFailure가 자동완성 목록을 비운다 */
     suspend fun searchAutoComplete(keyword: String): Result<List<String>> =
         runCatching { searchService.searchAutoComplete(keyword) }
+            .onFailure { if (it is CancellationException) currentCoroutineContext().ensureActive() }
 
     suspend fun getProductListByCursorWithFavorites(
         nextCursor: String?,

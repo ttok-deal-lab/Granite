@@ -42,6 +42,7 @@ class RecordingSearchService : SearchService {
     val autoCompleteCalls: List<String> get() = _autoCompleteCalls.toList()
 
     private val replies = ArrayDeque<suspend () -> SearchResponseDTO>()
+    private val autoCompleteReplies = ArrayDeque<suspend () -> List<String>>()
 
     fun enqueue(response: SearchResponseDTO) {
         replies.addLast { response }
@@ -60,6 +61,18 @@ class RecordingSearchService : SearchService {
     fun enqueueGate(): CompletableDeferred<SearchResponseDTO> {
         val gate = CompletableDeferred<SearchResponseDTO>()
         replies.addLast { gate.await() }
+        return gate
+    }
+
+    /** 자동완성 응답을 넣는다. 큐가 비면 빈 목록 */
+    fun enqueueAutoComplete(results: List<String>) {
+        autoCompleteReplies.addLast { results }
+    }
+
+    /** 응답을 테스트가 풀어 줄 때까지 기다리는 자동완성 요청([enqueueGate]와 같은 방식) */
+    fun enqueueAutoCompleteGate(): CompletableDeferred<List<String>> {
+        val gate = CompletableDeferred<List<String>>()
+        autoCompleteReplies.addLast { gate.await() }
         return gate
     }
 
@@ -100,7 +113,8 @@ class RecordingSearchService : SearchService {
 
     override suspend fun searchAutoComplete(keyword: String): List<String> {
         _autoCompleteCalls += keyword
-        return emptyList()
+        val reply = autoCompleteReplies.removeFirstOrNull() ?: return emptyList()
+        return reply()
     }
 
     companion object {
