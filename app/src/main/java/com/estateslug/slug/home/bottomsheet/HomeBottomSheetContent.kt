@@ -5,11 +5,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.estateslug.slug.home.HomeViewModel
 import com.estateslug.slug.home.bottomsheet.location.LocationSelectorContent
 import com.estateslug.slug.main.MainBottomSheetType.HomeBottomSheetType
-import com.estateslug.slug.productfilter.ProductAuctionStateSheet
-import com.estateslug.slug.productfilter.ProductBuildingTypeSheet
-import com.estateslug.slug.productfilter.ProductFilterSheet
-import com.estateslug.slug.productfilter.ProductPriceRangeSheet
-import com.estateslug.slug.productfilter.ProductSortingSheet
+import com.estateslug.slug.productfilter.ProductFilterSheetContent
 
 /**
  * 홈 바텀시트 본문. 필터 시트 4종이 Activity 범위 HomeViewModel을 얻는 유일한 곳이고, 시트에는 [HomeViewModel.filter]만 넘긴다.
@@ -32,34 +28,12 @@ fun HomeBottomSheetContent(
             LocationSelectorContent(requestHideBottomSheet = requestHideBottomSheet)
         }
 
-        is HomeBottomSheetType.Filter -> when (bottomSheetType.sheet) {
-            ProductFilterSheet.Sorting -> {
-                ProductSortingSheet(
-                    actions = homeViewModel.filter,
-                    requestHideBottomSheet = requestHideBottomSheet,
-                )
-            }
-
-            ProductFilterSheet.BuildingType -> {
-                ProductBuildingTypeSheet(
-                    actions = homeViewModel.filter,
-                    requestHideBottomSheet = requestHideBottomSheet,
-                )
-            }
-
-            ProductFilterSheet.AuctionState -> {
-                ProductAuctionStateSheet(
-                    actions = homeViewModel.filter,
-                    requestHideBottomSheet = requestHideBottomSheet,
-                )
-            }
-
-            ProductFilterSheet.PriceRange -> {
-                ProductPriceRangeSheet(
-                    actions = homeViewModel.filter,
-                    requestHideBottomSheet = requestHideBottomSheet,
-                )
-            }
+        is HomeBottomSheetType.Filter -> {
+            ProductFilterSheetContent(
+                sheet = bottomSheetType.sheet,
+                actions = homeViewModel.filter,
+                requestHideBottomSheet = requestHideBottomSheet,
+            )
         }
     }
 }

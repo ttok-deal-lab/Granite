@@ -25,13 +25,31 @@ import kotlinx.coroutines.flow.update
 // 홈·검색 공통 필터 바텀시트 본문. 그리는 부품(SortingTypeItemList·FilterContent·PriceRangeFilter)에
 // ProductFilterActions를 잇는 코드만 둔다.
 // 시트 종류(sealed interface)는 ProductFilterSheet.kt의 ProductFilterSheet에 있다.
-// - 호스트의 when 분기마다 따로 호출한다. FilterContent의 키 없는 remember 초안이 시트 종류 사이에
-//   섞이지 않도록 건물·경매를 한 호출 위치로 합치지 않는다(F05·F35).
+// - 시트 4개는 [ProductFilterSheetContent]의 when 분기마다 따로 호출한다. FilterContent의 키 없는 remember 초안이
+//   시트 종류 사이에 섞이지 않도록 건물·경매를 한 호출 위치로 합치지 않는다(F05·F35).
 // - ViewModel·hiltViewModel()·LocalContext 캐스트를 쓰지 않는다. actions는 호출하는 쪽이 넘긴다(F31·F39).
+
+/**
+ * 시트 종류에 맞는 본문을 그린다 — 홈(HomeBottomSheetContent)·검색(SearchActivity) 공통.
+ * 시트를 띄우는 호스트와 actions를 얻는 방법은 화면마다 다르므로 호출하는 쪽이 넘긴다
+ */
+@Composable
+fun ProductFilterSheetContent(
+    sheet: ProductFilterSheet,
+    actions: ProductFilterActions,
+    requestHideBottomSheet: () -> Unit,
+) {
+    when (sheet) {
+        ProductFilterSheet.Sorting -> ProductSortingSheet(actions, requestHideBottomSheet)
+        ProductFilterSheet.BuildingType -> ProductBuildingTypeSheet(actions, requestHideBottomSheet)
+        ProductFilterSheet.AuctionState -> ProductAuctionStateSheet(actions, requestHideBottomSheet)
+        ProductFilterSheet.PriceRange -> ProductPriceRangeSheet(actions, requestHideBottomSheet)
+    }
+}
 
 /** 정렬 시트 — 고르면 바로 확정하고 닫는다 */
 @Composable
-fun ProductSortingSheet(
+private fun ProductSortingSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
 ) {
@@ -61,7 +79,7 @@ private fun CancelTempCountOnDispose(actions: ProductFilterActions) {
  * 버튼 개수는 홈·검색 모두 formatProductCount로 표기한다('1,234개', 상한 '9,999+개').
  */
 @Composable
-fun ProductBuildingTypeSheet(
+private fun ProductBuildingTypeSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
 ) {
@@ -88,7 +106,7 @@ fun ProductBuildingTypeSheet(
 
 /** 경매상태 시트. 동작과 버튼 개수 표기는 [ProductBuildingTypeSheet]와 같다 */
 @Composable
-fun ProductAuctionStateSheet(
+private fun ProductAuctionStateSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
 ) {
@@ -119,7 +137,7 @@ fun ProductAuctionStateSheet(
  * 버튼 개수는 PriceRangeFilter 안에서 formatProductCount로 표기한다(홈·검색 같음).
  */
 @Composable
-fun ProductPriceRangeSheet(
+private fun ProductPriceRangeSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
 ) {

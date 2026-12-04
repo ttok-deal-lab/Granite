@@ -49,7 +49,7 @@ import com.estateslug.slug.detail.navigation.detailNavGraph
 import com.estateslug.slug.detail.navigation.rememberProductPaneState
 import com.estateslug.slug.main.rememberInnerCameraSafePadding
 import com.estateslug.slug.productfilter.ProductFilterSheet
-import com.estateslug.slug.search.bottomsheet.SearchBottomSheetContent
+import com.estateslug.slug.productfilter.ProductFilterSheetContent
 import com.estateslug.slug.search.component.SearchTopBar
 import com.estateslug.slug.search.navigation.RouteSearchBridge
 import com.estateslug.slug.search.navigation.RouteSearchResult
@@ -256,9 +256,9 @@ class SearchActivity : ComponentActivity() {
                                 )
                             },
                             content = {
-                                SearchBottomSheetContent(
-                                    searchViewModel = searchViewModel,
-                                    bottomSheetType = bottomSheetType,
+                                ProductFilterSheetContent(
+                                    sheet = bottomSheetType,
+                                    actions = searchViewModel.filter,
                                     requestHideBottomSheet = requestHideBottomSheet
                                 )
                             }

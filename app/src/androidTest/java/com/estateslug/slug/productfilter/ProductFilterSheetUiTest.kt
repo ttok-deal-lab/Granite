@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 
 /**
  * 필터 시트 4종 — 가짜 [ProductFilterActions]로 선택·다시하기·임시 개수 버튼 문구·확정·닫힘을 기기에서 확인한다.
- * 시트는 호스트처럼 시트 종류 when으로 고른다([SheetUnderTest]).
+ * 시트는 홈·검색 호스트와 같이 [ProductFilterSheetContent]에 시트 종류를 넘겨 그린다([SheetUnderTest]).
  */
 @RunWith(AndroidJUnit4::class)
 class ProductFilterSheetUiTest {
@@ -30,16 +30,10 @@ class ProductFilterSheetUiTest {
 
     private var hideCount = 0
 
-    /** 홈·검색 호스트가 시트 종류로 본문을 고르는 것과 같은 모양 */
+    /** 홈·검색 호스트가 부르는 공통 시트 본문 */
     @Composable
     private fun SheetUnderTest(sheet: ProductFilterSheet, actions: ProductFilterActions) {
-        val hide: () -> Unit = { hideCount++ }
-        when (sheet) {
-            ProductFilterSheet.Sorting -> ProductSortingSheet(actions, hide)
-            ProductFilterSheet.BuildingType -> ProductBuildingTypeSheet(actions, hide)
-            ProductFilterSheet.AuctionState -> ProductAuctionStateSheet(actions, hide)
-            ProductFilterSheet.PriceRange -> ProductPriceRangeSheet(actions, hide)
-        }
+        ProductFilterSheetContent(sheet = sheet, actions = actions, requestHideBottomSheet = { hideCount++ })
     }
 
     private fun show(sheet: ProductFilterSheet, actions: ProductFilterActions) {
