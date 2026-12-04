@@ -94,10 +94,15 @@ class SearchActivity : ComponentActivity() {
                     twoPaneAllowed = !isOnBridge,
                     autoFocusPane = false,
                 )
-                // 최근 검색어 화면으로 돌아오면(뒤로·검색어 수정·지우기) 보던 결과의 상세를 닫는다
+                // 최근 검색어 화면으로 돌아오면(뒤로·검색어 수정·지우기) 보던 결과의 상세를 닫고 확정 검색어를 지운다 —
+                // 시스템 뒤로는 VM을 거치지 않으므로 여기서 알린다. 결과 화면에서 Activity가 다시 만들어지거나
+                // 복원될 때는 첫 프레임도 wasOnBridge(false)를 따르므로 지우지 않는다
                 LaunchedEffect(isOnBridge) {
                     wasOnBridge = isOnBridge
-                    if (isOnBridge) paneState.closeDetailPane()
+                    if (isOnBridge) {
+                        paneState.closeDetailPane()
+                        searchViewModel.onReturnedToRecentSearches()
+                    }
                 }
 
                 // 딥링크로 검색어가 넘어온 경우 결과 화면까지 바로 진입.

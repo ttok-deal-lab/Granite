@@ -186,7 +186,51 @@ class SearchViewModelFilterCharacterizationTest {
         }
 
     @Test
-    fun `2 검색어 입력만으로는 목록 요청이 늘지 않는다`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `1-7 결과 화면에서 뒤로 최근 검색어 화면에 돌아온 뒤 복원되면 목록을 부르지 않고 입력값만 살린다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val handle = SavedStateHandle()
+            val before = createViewModel(handle)
+            before.search("강남")
+            advanceUntilIdle()
+            // 시스템 뒤로 — 입력값은 그대로 두고 화면만 돌아온다
+            before.onReturnedToRecentSearches()
+            service.clearCalls()
+
+            val restored = createViewModel(SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) }))
+            advanceUntilIdle()
+
+            assertEquals("강남", before.searchKeyword.value)
+            assertEquals("강남", restored.searchKeyword.value)
+            assertEquals(emptyList<SearchCall>(), service.calls)
+            assertFalse(restored.paginationState.value.isInitialLoading)
+        }
+
+    @Test
+    fun `1-8 지난 검색 뒤 다른 검색어의 사전 확인이 0건·실패로 남으면 복원 때 지난 검색어로 덮거나 목록을 부르지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            for (failure in listOf(false, true)) {
+                val handle = SavedStateHandle()
+                val before = createViewModel(handle)
+                before.search("강남")
+                advanceUntilIdle()
+
+                if (failure) service.enqueueFailure() else service.enqueueHit(0)
+                before.searchWithCheck("서초") {}
+                advanceUntilIdle()
+                assertTrue(before.isSearchResultEmpty.value)
+                service.clearCalls()
+
+                val restored = createViewModel(SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) }))
+                advanceUntilIdle()
+
+                assertEquals("서초", restored.searchKeyword.value)
+                assertEquals(emptyList<SearchCall>(), service.calls)
+                assertFalse(restored.paginationState.value.isInitialLoading)
+            }
+        }
+
+    @Test
+    fun `2 검색어 입력만으로는 목록 요청이 늘지 않는다`()= runTest(mainDispatcherRule.dispatcher) {
         val (viewModel, _) = settledSearch()
 
         viewModel.updateSearchKeyword("강남")

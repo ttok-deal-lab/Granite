@@ -201,6 +201,9 @@ class SearchViewModel @Inject constructor(
             _isSearchResultEmpty.value = false
             addToRecentSearches(trimmed)
             setInputKeyword(trimmed)
+            // 사전 확인이 0건·실패면 최근 검색어 화면에 남는다 — 지난 확정 검색어가 남아 있으면 복원 때 입력값을
+            // 그 검색어로 되돌리고 목록까지 부른다. 결과가 있으면 confirmSearch가 다시 남긴다
+            savedStateHandle.remove<String>(KEY_CONFIRMED_KEYWORD)
 
             // 검색어를 바꿔도 켜 둔 필터는 유지한다. 사전 확인도 그 필터로 해야 본 조회가 0건인 결과 화면으로
             // 넘어가지 않는다(F09) — 위에서 키워드를 갱신했으므로 currentQuery()는 본 조회 쿼리와 같다
@@ -220,6 +223,14 @@ class SearchViewModel @Inject constructor(
 
             _isSearchLoading.value = false
         }
+    }
+
+    /**
+     * 최근 검색어 화면으로 돌아왔다(시스템 뒤로 포함). 입력값은 두고 확정 검색어만 지운다 — 남겨 두면 이 화면에서
+     * 프로세스가 복원될 때 지난 결과를 다시 부르고 입력값을 그 검색어로 덮는다
+     */
+    fun onReturnedToRecentSearches() {
+        savedStateHandle.remove<String>(KEY_CONFIRMED_KEYWORD)
     }
 
     fun clearSearchKeyword() {
