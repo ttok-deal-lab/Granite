@@ -3,6 +3,7 @@ package com.estateslug.slug.home
 import com.estateslug.slug.data.favorite.FavoriteStateStore
 import com.estateslug.slug.data.local.user.LocalUserDataRepository
 import com.estateslug.slug.data.network.search.Region
+import com.estateslug.slug.data.network.search.SearchResponseDTO
 import com.estateslug.slug.data.network.search.Sort
 import com.estateslug.slug.data.network.user.RemoteUserDataRepository
 import com.estateslug.slug.data.network.user.UserPrivateService
@@ -385,6 +386,121 @@ class HomeViewModelFilterCharacterizationTest {
             advanceUntilIdle()
             assertTrue(viewModel.paginationState.value.isInitialError)
             assertTrue(viewModel.hasProducts.value)
+        }
+
+    /** 첫 조회가 실패한 홈. 요청 기록은 비우지 않는다(첫 요청 1건) */
+    private fun TestScope.failedHome(): Pair<HomeViewModel, FilterDriver> {
+        service.enqueueFailure()
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.paginationState.collect {} }
+        advanceUntilIdle()
+        assertTrue(viewModel.paginationState.value.isInitialError)
+        return viewModel to HomeFilterDriver(viewModel)
+    }
+
+    @Test
+    fun `22 다시 시도 응답을 기다리는 중에 필터를 바꾸면 재시도의 늦은 응답이 새 목록을 덮어쓰지 않는다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = failedHome()
+
+            val retryGate = service.enqueueGate()
+            viewModel.retryInitialLoad()
+            runCurrent()
+            assertEquals(2, service.calls.size)
+
+            service.enqueueHit(7)
+            driver.toggleVerified()
+            advanceTimeBy(251)
+            assertEquals(expectedCall(district = HOME_DISTRICT, verificationStatus = "VERIFIED"), service.calls.last())
+            assertEquals(7L, viewModel.paginationState.value.totalCount)
+
+            // 재시도는 새 조회에 밀려 취소됐다 — 응답이 늦게 와도 반영하지 않는다
+            retryGate.complete(hitResponse(99))
+            advanceUntilIdle()
+            assertEquals(7L, viewModel.paginationState.value.totalCount)
+            assertEquals(7L, driver.numberOfProduct)
+            assertNull(viewModel.paginationState.value.error)
+        }
+
+    @Test
+    fun `23 다시 시도를 두 번 누르면 앞 재시도를 취소하고 마지막 재시도만 반영한다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = failedHome()
+
+            val firstGate = service.enqueueGate()
+            viewModel.retryInitialLoad()
+            runCurrent()
+            val secondGate = service.enqueueGate()
+            viewModel.retryInitialLoad()
+            runCurrent()
+            assertEquals(listOf(expectedCall(), expectedCall(), expectedCall()), service.calls)
+
+            secondGate.complete(hitResponse(5))
+            runCurrent()
+            firstGate.complete(hitResponse(9))
+            advanceUntilIdle()
+
+            assertEquals(5L, viewModel.paginationState.value.totalCount)
+            assertEquals(5L, driver.numberOfProduct)
+            assertEquals(3, service.calls.size)
+        }
+
+    @Test
+    fun `24 필터 변경이 debounce 중일 때 다시 시도하면 새 쿼리로 바로 한 번만 부른다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = failedHome()
+            service.clearCalls()
+
+            service.enqueueHit(12)
+            driver.toggleVerified()
+            advanceTimeBy(100)
+            viewModel.retryInitialLoad()
+            runCurrent()
+            assertEquals(listOf(expectedCall(district = HOME_DISTRICT, verificationStatus = "VERIFIED")), service.calls)
+
+            // debounce가 끝나도 같은 쿼리라 다시 부르지 않는다
+            advanceUntilIdle()
+            assertEquals(1, service.calls.size)
+            assertEquals(12L, driver.numberOfProduct)
+        }
+
+    @Test
+    fun `25 필터를 바꾼 직후 debounce 중의 더 불러오기는 옛 쿼리와 옛 커서로 나가고, 새 목록에 붙지 않는다(F33)`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            service.enqueue(
+                SearchResponseDTO(
+                    searchHitCount = 3,
+                    auctionItemResponses = listOf(itemResponse("a1")),
+                    nextCursor = "c1",
+                )
+            )
+            val viewModel = createViewModel()
+            backgroundScope.launch { viewModel.paginationState.collect {} }
+            val driver = HomeFilterDriver(viewModel)
+            advanceUntilIdle()
+            service.clearCalls()
+
+            // 확정 쿼리는 바로 VERIFIED로 바뀌지만 목록은 아직 옛 쿼리의 것이다
+            driver.toggleVerified()
+            val moreGate = service.enqueueGate()
+            viewModel.loadMore()
+            runCurrent()
+            assertEquals(listOf(expectedCall(nextCursor = "c1")), service.calls)
+
+            // 더 불러오기 응답을 기다리는 사이 새 쿼리의 목록이 들어온다
+            service.enqueue(pageResponse(count = 1, items = listOf(itemResponse("b1"))))
+            advanceTimeBy(251)
+            assertEquals(
+                expectedCall(district = HOME_DISTRICT, verificationStatus = "VERIFIED"),
+                service.calls.last(),
+            )
+            assertEquals(listOf("b1"), viewModel.paginationState.value.items.map { it.id })
+
+            moreGate.complete(pageResponse(count = 3, items = listOf(itemResponse("a2"))))
+            advanceUntilIdle()
+            assertEquals(listOf("b1"), viewModel.paginationState.value.items.map { it.id })
+            assertFalse(viewModel.paginationState.value.isLoadingMore)
+            assertEquals(1L, driver.numberOfProduct)
         }
 
     companion object {

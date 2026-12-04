@@ -20,8 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -87,11 +85,16 @@ class HomeViewModel @Inject constructor(
             state.withFavoriteOverrides(overrides)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _paginationState.value)
 
+    /**
+     * 지금 목록을 불러온 쿼리. 다음 페이지도 이 쿼리로 부른다 — 확정 쿼리는 재조회보다 250ms 먼저 바뀌므로,
+     * 그사이 loadMore가 확정 쿼리를 읽으면 새 쿼리에 옛 목록의 커서를 붙여 보낸다
+     */
+    private var listQuery: SearchQuery = filter.appliedQuery.value
+
     private val paginator = CursorPaginator(
         state = _paginationState,
         fetchPage = { cursor ->
-            val query = filter.appliedQuery.value
-            val page = remoteSearchRepository.getProductListByCursorWithFavorites(cursor, query)
+            val page = remoteSearchRepository.getProductListByCursorWithFavorites(cursor, listQuery)
             val items = page.items.map { it.toUiModel() }
             favoriteStateStore.onServerStateObserved(items.associate { it.id to it.isFavorite })
             com.estateslug.slug.util.CursorPage(
@@ -104,10 +107,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            filter.appliedQuery
-                .debounce(250)
-                .distinctUntilChanged()
-                .collectLatest { loadInitialAndPublishCount() }
+            filter.listLoadRequests().collectLatest { query -> loadInitialAndPublishCount(query) }
         }
         viewModelScope.launch {
             // raw 상태도 변경 이벤트로 함께 패치한다 — 오버레이만 믿으면 다른 화면의 fetch가
@@ -127,8 +127,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { paginator.loadMore() }
     }
 
+    /** 쿼리 변경과 같은 수집기로 다시 부른다 — 따로 띄우면 쿼리 변경 조회와 겹쳐 늦게 끝난 쪽이 덮어쓴다 */
     fun retryInitialLoad() {
-        viewModelScope.launch { loadInitialAndPublishCount() }
+        filter.reloadNow()
     }
 
     /**
@@ -138,7 +139,8 @@ class HomeViewModel @Inject constructor(
      * 조회를 시작할 때 개수를 0으로 비우지 않는다 — '상품 N'은 로딩 중 shimmer라 보이지 않고,
      * 비우면 재조회 중에 연 시트가 그 0을 복사해 '0개 매물보기'를 띄운다
      */
-    private suspend fun loadInitialAndPublishCount() {
+    private suspend fun loadInitialAndPublishCount(query: SearchQuery) {
+        listQuery = query
         val loaded = paginator.loadInitial()
         val totalCount = _paginationState.value.totalCount
         _numberOfProduct.emit(totalCount)

@@ -2,9 +2,17 @@ package com.estateslug.slug.productfilter
 
 import com.estateslug.slug.data.network.search.SearchQuery
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
  * 홈·검색 VM이 하나씩 소유한다(합성). ViewModel이 아니고 Hilt·Android 의존도 없다.
@@ -37,8 +45,11 @@ class ProductFilterController(
 
     private val _appliedQuery = MutableStateFlow(initialQuery)
 
-    /** 목록 조회용 확정 쿼리(구 _queryState). VM이 debounce(250) 수집과 fetchPage에서 읽는다 */
+    /** 목록 조회용 확정 쿼리(구 _queryState). VM은 [listLoadRequests]로 받는다 */
     val appliedQuery: StateFlow<SearchQuery> = _appliedQuery.asStateFlow()
+
+    // 버퍼가 있는 채널 — 수집기가 아직 구독하지 않았거나 앞 조회 중이어도 신호를 잃지 않는다(연타는 하나로 합친다)
+    private val reloadSignals = Channel<Unit>(Channel.CONFLATED)
 
     // 바텀시트 내 매물 수 표시용
     private val tempCounter = TempProductCounter(
@@ -102,6 +113,27 @@ class ProductFilterController(
      */
     fun currentQuery(): SearchQuery = _filterState.value.applyTo(baseQuery())
 
+    /** '다시 시도' — debounce 없이 지금의 확정 쿼리로 첫 페이지를 다시 부르게 한다. 직전과 같은 쿼리여도 부른다 */
+    fun reloadNow() {
+        reloadSignals.trySend(Unit)
+    }
+
+    /**
+     * 목록 첫 페이지를 부를 쿼리. VM은 이 흐름 하나를 collectLatest로 받아 조회한다 —
+     * 확정 쿼리 변경과 '다시 시도'를 따로 띄우면 둘이 동시에 돌아 늦게 끝난 쪽이 목록을 덮어쓴다.
+     * 한 수집기를 지나므로 새 요청이 앞 조회를 취소한다(재시도 연타도 겹치지 않고 다시 시작).
+     * - 확정 쿼리 변경: [LIST_DEBOUNCE_MILLIS] debounce 뒤, 직전에 낸 쿼리와 같으면 생략(기존 distinctUntilChanged)
+     * - [reloadNow]: 즉시, 같은 쿼리여도 낸다. 그 뒤 debounce가 같은 쿼리를 내면 생략해 두 번 부르지 않는다
+     * 재시도 신호는 채널이라 수집기 하나만 받는다 — 한 번만 수집한다
+     */
+    fun listLoadRequests(): Flow<SearchQuery> {
+        var lastRequested: SearchQuery? = null
+        return merge(
+            _appliedQuery.debounce(LIST_DEBOUNCE_MILLIS).filter { it != lastRequested },
+            reloadSignals.receiveAsFlow().map { _appliedQuery.value },
+        ).onEach { lastRequested = it }
+    }
+
     /** VM 수집기가 첫 페이지 로드 뒤 부른다 — 확정 총계를 임시 개수에 반영(시트에서 임시 선택 중이면 무시) */
     fun onTotalCountLoaded(total: Long) {
         tempCounter.setCount(total)
@@ -117,5 +149,10 @@ class ProductFilterController(
         _filterState.value = state
         _buttonStates.value = state.toButtonStates()
         refresh()
+    }
+
+    companion object {
+        /** 확정 쿼리가 바뀐 뒤 목록을 다시 부르기까지 기다리는 시간(연속 변경은 마지막 것만) */
+        const val LIST_DEBOUNCE_MILLIS: Long = 250L
     }
 }

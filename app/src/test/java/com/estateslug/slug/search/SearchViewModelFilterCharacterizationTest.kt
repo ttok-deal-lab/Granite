@@ -358,6 +358,34 @@ class SearchViewModelFilterCharacterizationTest {
         }
 
     @Test
+    fun `8-3 다시 시도를 두 번 누르면 앞 재시도를 취소하고 마지막 재시도만 반영한다`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = settledSearch()
+            service.enqueueFailure()
+            viewModel.search("강남")
+            advanceUntilIdle()
+            assertTrue(viewModel.paginationState.value.isInitialError)
+            service.clearCalls()
+
+            val firstGate = service.enqueueGate()
+            viewModel.retryInitialLoad()
+            runCurrent()
+            val secondGate = service.enqueueGate()
+            viewModel.retryInitialLoad()
+            runCurrent()
+            assertEquals(listOf(expectedCall(keyword = "강남"), expectedCall(keyword = "강남")), service.calls)
+
+            secondGate.complete(hitResponse(5))
+            runCurrent()
+            firstGate.complete(hitResponse(9))
+            advanceUntilIdle()
+
+            assertEquals(5L, viewModel.paginationState.value.totalCount)
+            assertEquals(5L, driver.numberOfProduct)
+            assertEquals(2, service.calls.size)
+        }
+
+    @Test
     fun `9 홈 4~8·11~16번 공용 시나리오가 검색에서도 같다 - district만 unkwon`() =
         runTest(mainDispatcherRule.dispatcher) {
             assertFilterScenarios(expectedDistrict = SEARCH_DISTRICT) {
