@@ -125,18 +125,20 @@ class SearchViewModelFilterCharacterizationTest {
         }
 
     @Test
-    fun `3 searchWithCheck는 필터 없이 사전 확인한 뒤 결과가 있으면 현재 필터로 본 조회를 한다`() =
+    fun `3 searchWithCheck는 현재 필터로 사전 확인한 뒤 결과가 있으면 같은 쿼리로 본 조회를 한다(F09 수정)`() =
         runTest(mainDispatcherRule.dispatcher) {
             val (viewModel, driver) = settledSearch()
             var hasResultCount = 0
 
             driver.toggleVerified()
+            advanceUntilIdle()
+            service.clearCalls()
             service.enqueueHit(5)
             viewModel.searchWithCheck("  강남 ") { hasResultCount++ }
             runCurrent()
 
-            // 사전 확인은 trim한 키워드만 — 켜 둔 인증 필터는 싣지 않는다(F09 현행)
-            assertEquals(listOf(expectedCall(keyword = "강남")), service.calls)
+            // 사전 확인도 trim한 키워드에 켜 둔 인증 필터를 싣는다 — 본 조회와 같은 조건
+            assertEquals(listOf(expectedCall(keyword = "강남", verificationStatus = "VERIFIED")), service.calls)
             assertEquals(1, hasResultCount)
             assertFalse(viewModel.isSearchLoading.value)
             assertFalse(viewModel.isSearchResultEmpty.value)
@@ -148,12 +150,32 @@ class SearchViewModelFilterCharacterizationTest {
 
             assertEquals(
                 listOf(
-                    expectedCall(keyword = "강남"),
+                    expectedCall(keyword = "강남", verificationStatus = "VERIFIED"),
                     expectedCall(keyword = "강남", verificationStatus = "VERIFIED"),
                 ),
                 service.calls,
             )
             assertEquals(1, hasResultCount)
+        }
+
+    @Test
+    fun `3-2 필터를 켠 채 검색어를 바꿔 사전 확인이 0건이면 결과 없음으로 두고 필터는 유지한다(F09)`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val (viewModel, driver) = settledSearch()
+            var hasResultCount = 0
+            driver.toggleFinished()
+            advanceUntilIdle()
+            service.clearCalls()
+
+            // 필터 없이는 결과가 있어도, 낙찰 필터를 얹은 결과가 0건이면 결과 화면으로 넘기지 않는다
+            service.enqueueHit(0)
+            viewModel.searchWithCheck("서초") { hasResultCount++ }
+            advanceUntilIdle()
+
+            assertEquals(listOf(expectedCall(keyword = "서초", soldOutStatus = "SOLD_OUT")), service.calls)
+            assertTrue(viewModel.isSearchResultEmpty.value)
+            assertEquals(0, hasResultCount)
+            assertTrue(viewModel.filter.filterState.value.isFinishedSelected)
         }
 
     @Test

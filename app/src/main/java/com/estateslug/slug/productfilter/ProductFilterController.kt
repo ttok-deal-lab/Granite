@@ -93,8 +93,14 @@ class ProductFilterController(
 
     /** baseQuery가 바뀐 뒤(지역 변경·검색어 확정) 현재 필터로 appliedQuery를 다시 만든다. 칩은 그대로 둔다(현행) */
     fun refresh() {
-        _appliedQuery.value = _filterState.value.applyTo(baseQuery())
+        _appliedQuery.value = currentQuery()
     }
+
+    /**
+     * 지금 [refresh]하면 확정될 쿼리(현재 baseQuery + 현재 필터). appliedQuery는 바꾸지 않는다 —
+     * 검색 사전 확인이 본 조회와 같은 조건으로 결과 유무를 보게 한다(F09)
+     */
+    fun currentQuery(): SearchQuery = _filterState.value.applyTo(baseQuery())
 
     /** VM 수집기가 첫 페이지 로드 뒤 부른다 — 확정 총계를 임시 개수에 반영(시트에서 임시 선택 중이면 무시) */
     fun onTotalCountLoaded(total: Long) {

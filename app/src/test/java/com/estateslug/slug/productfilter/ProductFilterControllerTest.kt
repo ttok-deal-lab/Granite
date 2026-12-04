@@ -231,6 +231,23 @@ class ProductFilterControllerTest {
     }
 
     @Test
+    fun `currentQuery는 refresh가 확정할 쿼리를 돌려주고 확정 쿼리는 바꾸지 않는다`() = runTest {
+        val base = FakeBase(homeBase)
+        val controller = controller(base = base)
+        controller.changeVerifiedSelected()
+        val applied = controller.appliedQuery.value
+
+        base.query = SearchQuery(keyword = "강남")
+        val current = controller.currentQuery()
+
+        assertEquals(applied, controller.appliedQuery.value)
+        assertEquals("강남", current.keyword)
+        assertEquals(VerificationStatus.VERIFIED, current.verificationStatus)
+        controller.refresh()
+        assertEquals(current, controller.appliedQuery.value)
+    }
+
+    @Test
     fun `첫 동작으로 refresh하면 칩은 defaultStateList 그대로다`() = runTest {
         // 지역 변경은 칩을 다시 계산하지 않는다(현행). 다시 계산하면 가격 자리값이 기본 Range로 바뀌어 드러난다
         // (필터를 먼저 바꾼 뒤에는 같은 내용의 목록이 되어 MutableStateFlow가 참조를 유지하므로 구분이 안 된다)

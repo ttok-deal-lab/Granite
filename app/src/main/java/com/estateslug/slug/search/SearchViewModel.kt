@@ -164,9 +164,11 @@ class SearchViewModel @Inject constructor(
             addToRecentSearches(trimmed)
             _searchKeyword.update { trimmed }
 
+            // 검색어를 바꿔도 켜 둔 필터는 유지한다. 사전 확인도 그 필터로 해야 본 조회가 0건인 결과 화면으로
+            // 넘어가지 않는다(F09) — 위에서 키워드를 갱신했으므로 currentQuery()는 본 조회 쿼리와 같다
             remoteSearchRepository.getProductListByCursor(
                 nextCursor = "",
-                query = SearchQuery(keyword = trimmed)
+                query = filter.currentQuery()
             ).onSuccess { result ->
                 if (result.totalCount > 0) {
                     filter.refresh()
