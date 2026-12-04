@@ -25,8 +25,9 @@ import kotlinx.coroutines.flow.update
 // 홈·검색 공통 필터 바텀시트 본문. 그리는 부품(SortingTypeItemList·FilterContent·PriceRangeFilter)에
 // ProductFilterActions를 잇는 코드만 둔다.
 // 시트 종류(sealed interface)는 ProductFilterSheet.kt의 ProductFilterSheet에 있다.
-// - 시트 4개는 [ProductFilterSheetContent]의 when 분기마다 따로 호출한다. FilterContent의 키 없는 remember 초안이
-//   시트 종류 사이에 섞이지 않도록 건물·경매를 한 호출 위치로 합치지 않는다(F05·F35).
+// - 시트 4개는 [ProductFilterSheetContent]의 when 분기마다 따로 호출한다. 건물·경매는 본문을 OptionListSheet로
+//   함께 쓰지만 각자 자기 함수에서 부른다 — FilterContent의 키 없는 remember 초안이 시트 종류 사이에 섞이지 않도록
+//   두 시트를 when 밖의 한 호출 위치로 합치지 않는다(F05·F35).
 // - ViewModel·hiltViewModel()·LocalContext 캐스트를 쓰지 않는다. actions는 호출하는 쪽이 넘긴다(F31·F39).
 
 /**
@@ -74,43 +75,58 @@ private fun CancelTempCountOnDispose(actions: ProductFilterActions) {
     }
 }
 
-/**
- * 건물용도 시트. 열 때 임시 개수를 목록 총계로 맞추고, 칩을 바꿀 때마다 임시 개수를 다시 조회한다.
- * 버튼 개수는 홈·검색 모두 formatProductCount로 표기한다('1,234개', 상한 '9,999+개').
- */
+/** 건물용도 시트. 동작과 버튼 개수 표기는 [OptionListSheet] */
 @Composable
 private fun ProductBuildingTypeSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
 ) {
     val filterState by actions.filterState.collectAsStateWithLifecycle()
-    val valueOfItem by actions.tempProductSize.collectAsStateWithLifecycle()
-    val isLoading by actions.isTempCountLoading.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) { actions.fetchTempCountFromTotal() }
-    CancelTempCountOnDispose(actions)
-
-    FilterContent(
+    OptionListSheet(
+        actions = actions,
         filterName = stringResource(R.string.filter_header_building),
         selectedOptions = filterState.buildingTypes,
         options = BuildingFilterType.entries,
-        buttonText = stringResource(R.string.product_filter_show_count, formatProductCount(valueOfItem)),
-        onConfirmClicked = { list ->
-            actions.changeBuildingFilterSelectList(list)
-            requestHideBottomSheet()
-        },
-        onSelectionChanged = { actions.updateTempBuildingFilter(it) },
-        isLoading = isLoading,
+        onConfirm = { actions.changeBuildingFilterSelectList(it) },
+        onDraftChanged = { actions.updateTempBuildingFilter(it) },
+        requestHideBottomSheet = requestHideBottomSheet,
     )
 }
 
-/** 경매상태 시트. 동작과 버튼 개수 표기는 [ProductBuildingTypeSheet]와 같다 */
+/** 경매상태 시트. 동작과 버튼 개수 표기는 [OptionListSheet] */
 @Composable
 private fun ProductAuctionStateSheet(
     actions: ProductFilterActions,
     requestHideBottomSheet: () -> Unit,
 ) {
     val filterState by actions.filterState.collectAsStateWithLifecycle()
+    OptionListSheet(
+        actions = actions,
+        filterName = stringResource(R.string.filter_header_auction_status),
+        selectedOptions = filterState.auctionStatuses,
+        options = AuctionStatusFilterType.entries,
+        onConfirm = { actions.changeAuctionFilterSelectList(it) },
+        onDraftChanged = { actions.updateTempAuctionFilter(it) },
+        requestHideBottomSheet = requestHideBottomSheet,
+    )
+}
+
+/**
+ * 건물·경매처럼 선택지를 여럿 고르는 시트의 공통 본문. 열 때 임시 개수를 목록 총계로 맞추고,
+ * 칩을 바꿀 때마다 임시 개수를 다시 조회한다([onDraftChanged]). 확정하면 [onConfirm] 뒤 닫는다.
+ * 버튼 개수는 홈·검색 모두 formatProductCount로 표기한다('1,234개', 상한 '9,999+개').
+ * 시트마다 위 함수가 따로 부르므로 FilterContent의 remember 초안은 시트 종류 사이에 섞이지 않는다(F05·F35)
+ */
+@Composable
+private fun <T : FilterOption> OptionListSheet(
+    actions: ProductFilterActions,
+    filterName: String,
+    selectedOptions: List<T>,
+    options: List<T>,
+    onConfirm: (List<T>) -> Unit,
+    onDraftChanged: (List<T>) -> Unit,
+    requestHideBottomSheet: () -> Unit,
+) {
     val valueOfItem by actions.tempProductSize.collectAsStateWithLifecycle()
     val isLoading by actions.isTempCountLoading.collectAsStateWithLifecycle()
 
@@ -118,15 +134,15 @@ private fun ProductAuctionStateSheet(
     CancelTempCountOnDispose(actions)
 
     FilterContent(
-        filterName = stringResource(R.string.filter_header_auction_status),
-        selectedOptions = filterState.auctionStatuses,
-        options = AuctionStatusFilterType.entries,
+        filterName = filterName,
+        selectedOptions = selectedOptions,
+        options = options,
         buttonText = stringResource(R.string.product_filter_show_count, formatProductCount(valueOfItem)),
         onConfirmClicked = { list ->
-            actions.changeAuctionFilterSelectList(list)
+            onConfirm(list)
             requestHideBottomSheet()
         },
-        onSelectionChanged = { actions.updateTempAuctionFilter(it) },
+        onSelectionChanged = onDraftChanged,
         isLoading = isLoading,
     )
 }
