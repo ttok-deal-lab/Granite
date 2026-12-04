@@ -17,7 +17,10 @@ import java.io.IOException
  */
 class RecordingSearchService : SearchService {
 
-    /** 서버로 나가는 쿼리 파라미터 그대로(쿼리 이름 varificationStatus는 [verificationStatus]) */
+    /**
+     * 서버로 나가는 쿼리 파라미터 값 그대로. 인자 값만 기록하므로 쿼리 이름(@Query)은 여기서 보이지 않는다 —
+     * 이름은 SearchServiceQueryNameTest가 고정한다
+     */
     data class SearchCall(
         val keyword: String,
         val region: Region?,

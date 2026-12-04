@@ -13,7 +13,7 @@ interface SearchService {
         @Query("district") district: String = "unknown",
         @Query("buildType") buildType: String = "ALL",
         @Query("auctionFailCount") auctionFailCount: String = "ALL",
-        @Query("varificationStatus") verificationStatus: String = "ALL",
+        @Query("verificationStatus") verificationStatus: String = "ALL",
         @Query("minimumPrice") minimumPrice: Long? = -1,
         @Query("maximumPrice") maximumPrice: Long? = -1,
         @Query("nextCursor") nextCursor: String? = "unknown",
