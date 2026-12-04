@@ -1,4 +1,4 @@
-package com.estateslug.slug.home.bottomsheet
+package com.estateslug.slug.ui.component.bottomsheet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
